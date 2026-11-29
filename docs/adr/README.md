@@ -8,3 +8,4 @@ One file per decision, named `NNNN-short-title.md`. A requirement links to one w
 | [ADR-0002](0002-one-language-neutral-boundary-lint-first.md) | One language-neutral boundary lint first; per-language lints arrive with the templates     |
 | [ADR-0003](0003-spec-and-change-file-format-details.md)      | Spec and change file format details that Spec Check Rules left open                        |
 | [ADR-0005](0005-one-repository-per-app-and-per-organization-this.md) | One repository per app; an organization gets an app as a fork it can run without us; this repository is the platform |
+| [ADR-0006](0006-core-auth-ships-a-basic-built-in-authenticator.md) | Core auth ships a basic built-in authenticator on Better Auth; SSO and advanced auth stay with providers |
