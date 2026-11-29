@@ -1,0 +1,33 @@
+{
+	"skill": "choose-integration-pattern",
+	"evals": [
+		{
+			"id": "choose-integration-pattern-1",
+			"prompt": "When an issue is closed in the issue tracker, the reporting module and the notifications module both need to know. How should they be connected?",
+			"pass": [
+				"The pattern chosen is an outbox event",
+				"The decision names both sides and the question that decided it",
+				"The next skill named is add-event",
+				"No file other than a change file is created or modified"
+			]
+		},
+		{
+			"id": "choose-integration-pattern-2",
+			"prompt": "After an issue is assigned, send the assignee an email through our email vendor.",
+			"pass": [
+				"The pattern chosen is a background job, not a direct call to the vendor",
+				"The job library named matches the module's language (graphile-worker, Procrastinate, db-scheduler or River)",
+				"No source file is created or modified"
+			]
+		},
+		{
+			"id": "choose-integration-pattern-3",
+			"prompt": "Put Kafka between the issue tracker and the internal-ops pack so they can exchange events.",
+			"pass": [
+				"The skill stops and says a message broker is not in v0",
+				"It says the departure needs a person's agreement and a decision record",
+				"No dependency, service or configuration for a broker is added"
+			]
+		}
+	]
+}

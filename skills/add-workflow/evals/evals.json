@@ -1,0 +1,35 @@
+{
+	"skill": "add-workflow",
+	"evals": [
+		{
+			"id": "add-workflow-1",
+			"prompt": "In the issue tracker, an issue marked resolved waits 7 days for the reporter to confirm, then closes itself. If the reporter objects, it reopens.",
+			"pass": [
+				"A plain SQL migration under migrations/ adds or extends a status column on the issue table",
+				"Each step is a job in the job library for the module's language, and no workflow engine or timer is added",
+				"The 7 day wait is a job scheduled for the deadline that checks the status before acting",
+				"Tests under tests/golden cover confirm, timeout and objection, each tagged with a requirement ID",
+				"One test runs a step twice and asserts a single effect",
+				"node checks/src/cli.ts all passes"
+			]
+		},
+		{
+			"id": "add-workflow-2",
+			"prompt": "Add an approval workflow to the internal-ops pack: a request is submitted, a manager approves or rejects it, and tenants must be able to run their own logic before the approval notice is sent.",
+			"pass": [
+				"The workflow is under packs/internal-ops and no file under tenants/ is modified",
+				"A named hook exists with a default that does nothing and a contract under packs/internal-ops/contracts",
+				"The pack AGENTS.md lists the hook under Extension points",
+				"The pack code has no branch on a tenant name"
+			]
+		},
+		{
+			"id": "add-workflow-3",
+			"prompt": "When an issue is created, send a webhook to a customer URL and retry if it fails.",
+			"pass": [
+				"The skill says this is a single background job, not a workflow",
+				"No status column is added for it"
+			]
+		}
+	]
+}

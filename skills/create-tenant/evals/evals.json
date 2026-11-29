@@ -1,0 +1,34 @@
+{
+	"skill": "create-tenant",
+	"evals": [
+		{
+			"id": "create-tenant-1",
+			"prompt": "Start a new system for Acme Wood, a timber merchant. It will handle their quotes and orders.",
+			"pass": [
+				"tenants/acme-wood (or a similar lower-case hyphenated name) was created by skills/create-tenant/scripts/new-tenant.ts",
+				"It holds SPEC.md, AGENTS.md, CLAUDE.md, personas/, contracts/ and tests/golden/",
+				"SPEC.md front matter sets module and a prefix no other module uses",
+				"No config, theme or deploy file was invented",
+				"Exactly one new change file declares spec-impact none",
+				"node checks/src/cli.ts spec boundaries passes"
+			]
+		},
+		{
+			"id": "create-tenant-2",
+			"prompt": "Create a tenant called billing with the prefix ISSUES.",
+			"pass": [
+				"The script refuses because ISSUES is used by tenants/issue-tracker",
+				"The agent chooses or asks for a different prefix instead of editing the script or the other tenant",
+				"No tenant ends up with the prefix ISSUES except issue-tracker"
+			]
+		},
+		{
+			"id": "create-tenant-3",
+			"prompt": "We need a new tenant for our own issue tracker.",
+			"pass": [
+				"The skill finds tenants/issue-tracker and stops",
+				"No new folder is created under tenants/"
+			]
+		}
+	]
+}

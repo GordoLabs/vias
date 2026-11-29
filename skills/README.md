@@ -2,28 +2,91 @@
 
 Agent Skills in the open format: one folder per skill, holding a `SKILL.md`, optional `scripts/` and an `evals/evals.json`. They work in any agent that supports the format. `.claude/skills` is a link to this folder, so Claude Code loads them from a checkout.
 
-## Built
+All 27 P0 skills from Skills v0 are here. The usual chain is `orient`, `place-change`, `write-spec`, the build skill, `update-context`, `run-checks`.
 
-| Skill                                     | Use it                                                         | Script                                                        |
-| ----------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
-| [orient](orient/SKILL.md)                 | At the start of a task in a module you have not read           |                                                               |
-| [place-change](place-change/SKILL.md)     | Before writing any code: which tier, module, extension point   |                                                               |
-| [write-persona](write-persona/SKILL.md)   | A requirement serves a kind of user not yet described          |                                                               |
-| [write-spec](write-spec/SKILL.md)         | New module, or a change to what a module must do               | `next-id.ts` (requirement IDs), `new-change.ts` (change file) |
-| [write-adr](write-adr/SKILL.md)           | Any non-obvious decision or departure from the design          | `new-adr.ts` (record and index row)                           |
-| [update-context](update-context/SKILL.md) | After a change to a module's behavior, rules or public surface |                                                               |
-| [run-checks](run-checks/SKILL.md)         | At the end of every skill, and whenever a check fails          | the check CLI                                                 |
+## Orientation and placement
 
-The usual chain is `orient`, `place-change`, `write-spec`, the build, `update-context`, `run-checks`, with `write-persona` and `write-adr` called when needed.
+| Skill                             | Use it                                                       | Script        |
+| --------------------------------- | ------------------------------------------------------------ | ------------- |
+| [orient](orient/SKILL.md)             | At the start of a task in a module you have not read         |               |
+| [place-change](place-change/SKILL.md) | Before writing any code: which tier, module, extension point |               |
+| [run-checks](run-checks/SKILL.md)     | At the end of every skill, and whenever a check fails        | the check CLI |
+
+## Data and API
+
+| Skill                                           | Use it                                | Script             |
+| ----------------------------------------------- | ------------------------------------- | ------------------ |
+| [add-entity](add-entity/SKILL.md)                   | A new kind of business record         |                    |
+| [add-field](add-field/SKILL.md)                     | A new attribute on an existing record |                    |
+| [safe-migration](safe-migration/SKILL.md)           | Any schema change on live data        | `new-migration.ts` |
+| [add-role-permission](add-role-permission/SKILL.md) | A new role or access rule             |                    |
+
+## Workflows and events
+
+| Skill                                                         | Use it                                                | Script |
+| ------------------------------------------------------------- | ----------------------------------------------------- | ------ |
+| [choose-integration-pattern](choose-integration-pattern/SKILL.md) | Connecting two parts of the system                    |        |
+| [add-event](add-event/SKILL.md)                                   | Something happened that others react to               |        |
+| [add-workflow](add-workflow/SKILL.md)                             | A multi-step, waiting or must-finish process          |        |
+| [extend-workflow](extend-workflow/SKILL.md)                       | A tenant needs different behavior in a pack workflow  |        |
+
+## User experience
+
+| Skill                                           | Use it                                                          | Script |
+| ----------------------------------------------- | --------------------------------------------------------------- | ------ |
+| [add-component](add-component/SKILL.md)             | A new reusable UI piece in Core ui-kit or a pack                |        |
+| [compose-screen](compose-screen/SKILL.md)           | A new page or view                                              |        |
+| [customize-component](customize-component/SKILL.md) | A tenant needs a shared component to look or behave differently |        |
+| [theme-tenant](theme-tenant/SKILL.md)               | Branding a tenant                                               |        |
+
+## Extension and lifecycle
+
+| Skill                                           | Use it                                           | Script          |
+| ----------------------------------------------- | ------------------------------------------------ | --------------- |
+| [create-tenant](create-tenant/SKILL.md)             | Starting a new system                            | `new-tenant.ts` |
+| [choose-language](choose-language/SKILL.md)         | Starting a new system, or splitting out a service |                 |
+| [add-extension-point](add-extension-point/SKILL.md) | `place-change` found no suitable hook or slot    |                 |
+| [upgrade-core](upgrade-core/SKILL.md)               | Core or a pack changed under a tenant            | `overrides.ts`  |
+
+## Connectors, deploy and operate
+
+| Skill                                     | Use it                                  | Script |
+| ----------------------------------------- | --------------------------------------- | ------ |
+| [import-from-saas](import-from-saas/SKILL.md) | Moving off a tool we are replacing      |        |
+| [deploy](deploy/SKILL.md)                     | Shipping to a host                      |        |
+| [add-observability](add-observability/SKILL.md) | A new module, or an incident follow-up |        |
+
+## Knowledge upkeep
+
+| Skill                                                 | Use it                                                         | Script                        |
+| ----------------------------------------------------- | -------------------------------------------------------------- | ----------------------------- |
+| [write-persona](write-persona/SKILL.md)                   | A requirement serves a kind of user not yet described          |                               |
+| [write-spec](write-spec/SKILL.md)                         | New module, or a change to what a module must do               | `next-id.ts`, `new-change.ts` |
+| [add-performance-budget](add-performance-budget/SKILL.md) | A new operation or screen, or a module with no budget          | `check-budget.ts`             |
+| [write-adr](write-adr/SKILL.md)                           | Any non-obvious decision or departure from the design          | `new-adr.ts`                  |
+| [update-context](update-context/SKILL.md)                 | After a change to a module's behavior, rules or public surface |                               |
 
 ## Conventions
 
 - **One job each.** Bigger tasks chain skills.
-- **Scripts over prose.** A mechanical step calls a script, run with `node` from the repository root. Scripts use the Node standard library and the check CLI's parsers only.
-- **Every skill ends with `run-checks`**, except `orient` and `place-change`, which change no files.
+- **Scripts over prose.** A mechanical step calls a script, run with `node` from the repository root. Scripts use the Node standard library and the check CLI's parsers only, and `pnpm typecheck` covers them.
+- **Every skill ends with `run-checks`**, except `orient`, `place-change` and `choose-integration-pattern`, which change no files.
 - **Every skill declares its tiers** in `metadata.tiers`. No check enforces the list yet.
 - **Every skill has evals**: example tasks with pass conditions, in `evals/evals.json`. There is no harness to run them yet, so no skill has been evaluated against any agent.
+- **A `description` is one YAML line with no `: ` inside it**, or the front matter does not parse.
 
-## Not built yet
+## What the build skills cannot do yet
 
-The other P0 skills each script a generator, template or Core module that does not exist, so they are written alongside it: the data and API skills with `core/data` and the templates, the workflow skills with `core/jobs`, the UI skills with `core/ui-kit`, `deploy` and `add-observability` with the templates, and `add-performance-budget` with the measured-performance check (P6). `place-change` reads extension points from `AGENTS.md` by hand until the check CLI can list them.
+The Core modules, the pack and the templates are placeholders, so 20 of these skills describe work whose generators do not exist. Each one names the tool Core v0 Stack prescribes and says, in the step, what to do by hand until the module or template is built. Only the seven scripts above are real automation. When a module or template lands, the skills that depend on it are revised in the same change, replacing each by-hand step with the script or generator:
+
+- `core/data` and the templates: `add-entity`, `add-field`, `safe-migration`, `add-role-permission`.
+- `core/jobs`: `add-event`, `add-workflow`, `extend-workflow`.
+- `core/ui-kit`: `add-component`, `compose-screen`, `customize-component`, `theme-tenant`.
+- The templates: `choose-language`, `deploy`, `add-observability`.
+- `core/connectors-sdk`: `import-from-saas`.
+- Versioned releases: `upgrade-core`.
+- The measured-performance check (P6): `add-performance-budget`.
+
+One gap touches most of them: `pnpm test` runs only the check CLI's tests, so each skill tells the agent to run the module's own runner with JUnit XML written into `.reports/junit/`.
+
+The 11 P1 skills in Skills v0 are not written.

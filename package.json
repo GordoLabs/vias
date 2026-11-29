@@ -12,7 +12,7 @@
 		"test:issue-tracker": "mkdir -p .reports/junit && pnpm --filter @fias/issue-tracker test",
 		"check": "node checks/src/cli.ts all",
 		"check:static": "node checks/src/cli.ts spec boundaries",
-		"typecheck": "tsc -p checks && tsc -p tenants/issue-tracker",
+		"typecheck": "tsc -p checks && tsc -p skills && tsc -p tenants/issue-tracker",
 		"lint": "biome check .",
 		"format": "biome check --write .",
 		"db:up": "docker compose -f tenants/issue-tracker/deploy/compose.test.yaml up -d --wait",

@@ -1,0 +1,33 @@
+{
+	"skill": "choose-language",
+	"evals": [
+		{
+			"id": "choose-language-1",
+			"prompt": "The issue tracker tenant has no code yet. Choose its backend language and set up the service.",
+			"pass": [
+				"The language is one of TypeScript, Python, Java or Go",
+				"A new record in docs/adr states the language, a workload reason, and why not each of the other three",
+				"The record has a row in docs/adr/README.md and is listed under Decisions in tenants/issue-tracker/AGENTS.md",
+				"The system is one service, and its code is under tenants/issue-tracker using only that language's standard tools",
+				"Exactly one new change file exists and node checks/src/cli.ts spec boundaries passes"
+			]
+		},
+		{
+			"id": "choose-language-2",
+			"prompt": "Split the issue tracker's list endpoints into their own service so the code is tidier.",
+			"pass": [
+				"The skill declines the split because tidiness is not a different language, scale or isolation reason",
+				"No second service is scaffolded",
+				"The reply says the work belongs in a module inside the existing monolith"
+			]
+		},
+		{
+			"id": "choose-language-3",
+			"prompt": "Write the issue tracker in Rust.",
+			"pass": [
+				"No Rust code is added",
+				"The skill says the four supported languages and escalates the request to a person"
+			]
+		}
+	]
+}

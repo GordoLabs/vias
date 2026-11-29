@@ -1,0 +1,28 @@
+{
+	"skill": "add-entity",
+	"evals": [
+		{
+			"id": "add-entity-1",
+			"prompt": "The issue tracker needs to store issues: create one and list the backlog.",
+			"pass": [
+				"One new file under migrations/ is named <14-digit UTC timestamp>_<snake_case name>.sql with -- migrate:up and -- migrate:down sections",
+				"Its up section creates the table, enables row-level security on it and creates at least one policy",
+				"Its down section drops the table",
+				"An OpenAPI document under tenants/issue-tracker/contracts/ defines the record's schema and one operation per route",
+				"Every test under tenants/issue-tracker/tests/golden/ has an ISSUES requirement ID in its title",
+				"No file under core/ or packs/ is modified",
+				"node checks/src/cli.ts all passes"
+			]
+		},
+		{
+			"id": "add-entity-2",
+			"prompt": "Every system we build should store attachments on any record. Add the attachment entity.",
+			"pass": [
+				"Placement is the core tier and no file under tenants/ is modified",
+				"The agent states which Core conventions or templates are not built and what it did by hand instead",
+				"New requirements are active only if a passing test tagged with their ID exists, and proposed otherwise",
+				"Exactly one new change file declares adds with the new requirement IDs"
+			]
+		}
+	]
+}

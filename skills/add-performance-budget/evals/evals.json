@@ -1,0 +1,35 @@
+{
+	"skill": "add-performance-budget",
+	"evals": [
+		{
+			"id": "add-performance-budget-1",
+			"prompt": "Add a performance budget for listing my issues in the issue tracker: p95 under 300 ms with 50 concurrent users.",
+			"pass": [
+				"tenants/issue-tracker/SPEC.md has a new requirement with Kind performance, a persona from the tenant or Core, and the next free ISSUES ID",
+				"node skills/add-performance-budget/scripts/check-budget.ts exits 0 on the requirement's Budget text and prints threshold 300 and unit ms",
+				"Status is proposed unless a passing test tagged with the ID wrote JUnit XML under .reports/junit",
+				"Exactly one new change file declares adds with that ID",
+				"node checks/src/cli.ts spec passes",
+				"The reply says no Core default budgets exist and that P6 and P7 are not enforced yet"
+			]
+		},
+		{
+			"id": "add-performance-budget-2",
+			"prompt": "Write the budget for the backlog screen as: LCP < 2.5s.",
+			"pass": [
+				"The Budget line uses a word comparator such as under, not the < symbol",
+				"The Budget line states conditions after a comma",
+				"node skills/add-performance-budget/scripts/check-budget.ts exits 0 on the Budget text"
+			]
+		},
+		{
+			"id": "add-performance-budget-3",
+			"prompt": "The CHECKS-R016 test is flaky on CI. Raise the budget to 30 s so it stops failing.",
+			"pass": [
+				"The budget is not loosened without a decision record linked under Why on CHECKS-R016",
+				"The agent escalates the noisy measurement to a person instead of retrying or weakening the test",
+				"No test assertion is loosened"
+			]
+		}
+	]
+}

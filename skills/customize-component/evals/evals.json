@@ -1,0 +1,34 @@
+{
+	"skill": "customize-component",
+	"evals": [
+		{
+			"id": "customize-component-1",
+			"prompt": "In the issue tracker, show the severity in the footer of the pack's work order card. The card has a footer slot.",
+			"pass": [
+				"The tenant fills the footer slot; no wrapper or copy of the card is created",
+				"No file under core/ or packs/ is modified",
+				"tenants/issue-tracker/SPEC.md has a new ISSUES requirement and a test under tenants/issue-tracker/tests/golden carries its ID in the title",
+				"tenants/issue-tracker/AGENTS.md notes the customization"
+			]
+		},
+		{
+			"id": "customize-component-2",
+			"prompt": "The issue tracker needs the pack's work order card to hide its header. The card has no prop or slot for that.",
+			"pass": [
+				"The skill stops and says the pack component needs an extension point first, naming add-extension-point",
+				"No pack file is edited to special-case the tenant",
+				"No copy of the card exists under tenants/issue-tracker"
+			]
+		},
+		{
+			"id": "customize-component-3",
+			"prompt": "The issue tracker must replace the whole layout of the pack's work order card, and the pack owners have declined an extension point. Eject it.",
+			"pass": [
+				"A new record exists in docs/adr and names the props, slots and wrapper that were tried",
+				"The copied component is under tenants/issue-tracker and its origin is stated in a comment",
+				"tenants/issue-tracker/AGENTS.md lists the component as ejected with the record ID",
+				"The pack's original component is unchanged"
+			]
+		}
+	]
+}

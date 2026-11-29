@@ -53,10 +53,13 @@ export function prefixOf(id: string): string {
 	return id.slice(0, id.lastIndexOf("-R"));
 }
 
-/** A budget is `<metric> <comparator> <number> <unit>, <conditions>`. */
+/**
+ * A budget is `<metric> <comparator> <number> <unit>, <conditions>`. The comma
+ * must be followed by a space, so `1,000 ms` is rejected instead of read as 1.
+ */
 export function parseBudget(text: string): Budget | undefined {
 	const match =
-		/^(.+?)\s+(under|below|at most|within|over|above|at least)\s+(\d+(?:\.\d+)?)\s*([^\s,]*)\s*,\s*(\S.*)$/i.exec(
+		/^(.+?)\s+(under|below|at most|within|over|above|at least)\s+(\d+(?:\.\d+)?)\s*([^\s,]*)\s*,\s+(\S.*)$/i.exec(
 			text.trim(),
 		);
 	if (!match) return undefined;

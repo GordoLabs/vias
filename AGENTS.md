@@ -47,8 +47,8 @@ pnpm check      # spec, boundaries, proof, changes
 
 ## Not built yet
 
-`checks/` is built, `skills/` holds the first seven skills (`skills/README.md` lists them and the ones still to come), and the `issue-tracker` tenant is one slice end to end in TypeScript (ADR-0004). The tenant carries, for now, what Core will own: its row-level security, identity and telemetry (listed as stand-ins in its `AGENTS.md`). Everything else is a placeholder with an empty spec: the Core modules, the pack, the templates, the MCP server and the builder.
+`checks/` is built, `skills/` holds the 27 P0 skills (`skills/README.md` lists them, and says which steps are by hand until the module they script exists), and the `issue-tracker` tenant is one slice end to end in TypeScript (ADR-0004). The tenant carries, for now, what Core will own: its row-level security, identity and telemetry (listed as stand-ins in its `AGENTS.md`). Everything else is a placeholder with an empty spec: the Core modules, the pack, the templates, the MCP server and the builder.
 
 ## Working with the skills
 
-Start a task with `orient`, then `place-change`. Change what a module must do with `write-spec`, record decisions with `write-adr`, and finish with `update-context` and `run-checks`.
+Start a task with `orient`, then `place-change`. Change what a module must do with `write-spec`, build with the skill for the job (`add-entity`, `add-workflow`, `compose-screen` and the rest), record decisions with `write-adr`, and finish with `update-context` and `run-checks`.
