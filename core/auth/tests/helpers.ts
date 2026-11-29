@@ -52,7 +52,19 @@ export async function createTestDatabase(): Promise<TestDatabase> {
 		options: { pool: service, secret: SECRET, baseUrl: BASE_URL },
 		async close() {
 			await Promise.all([admin.end(), service.end(), reader.end()]);
-			await server.query(`DROP DATABASE ${name} WITH (FORCE)`);
+			// The pools' connections may still be closing on the server. Wait
+			// for them instead of forcing them off: a forced disconnect reaches
+			// a client that is already ending as an unhandled error.
+			for (let attempt = 0; ; attempt++) {
+				try {
+					await server.query(`DROP DATABASE ${name}`);
+					break;
+				} catch (error) {
+					const busy = (error as { code?: string }).code === "55006";
+					if (!busy || attempt === 50) throw error;
+					await new Promise((resolve) => setTimeout(resolve, 100));
+				}
+			}
 			await server.end();
 		},
 	};
