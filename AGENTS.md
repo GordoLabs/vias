@@ -47,7 +47,7 @@ pnpm check      # spec, boundaries, proof, changes, drift
 
 `checks/` is built, and `skills/` holds the 27 P0 skills and two for forks (`skills/README.md` lists them, and says which steps are by hand until the module they script exists). Everything else is a placeholder with an empty spec: the Core modules, the pack, the templates, the MCP server and the builder. Until Core exists, the issue tracker carries its own row-level security, identity and telemetry as stand-ins (ADR-0004, in its repository).
 
-The parts that keep a fork mergeable are built: customization records, the `drift` check, and the `record-customization` and `merge-upstream` skills. The skills are worded for both kinds of repository: this one, and an app's own, where `skills/` and `checks/` are links into `.platform/`. `create-app` scaffolds a new app's repository with its platform pin; the language tooling and CI still come by hand until the templates exist. Not done yet: the check CLI still accepts a `tenants/` tier that nothing uses. Releases are git tags (`v0.1.1` is the latest an app pins).
+The parts that keep a fork mergeable are built: customization records, the `drift` check, and the `record-customization` and `merge-upstream` skills. The skills are worded for both kinds of repository: this one, and an app's own, where `skills/` and `checks/` are links into `.platform/`. `create-app` scaffolds a new app's repository with its platform pin; the language tooling and CI still come by hand until the templates exist. Not done yet: the check CLI still accepts a `tenants/` tier that nothing uses. Releases are git tags (`v0.2.0` is the latest an app pins).
 
 ## Working with the skills
 
