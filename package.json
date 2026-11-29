@@ -7,19 +7,13 @@
 		"node": ">=24.2"
 	},
 	"scripts": {
-		"test": "pnpm run test:checks && pnpm run test:issue-tracker",
+		"test": "pnpm run test:checks",
 		"test:checks": "mkdir -p .reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/checks.xml \"checks/tests/**/*.test.ts\"",
-		"test:issue-tracker": "mkdir -p .reports/junit && pnpm --filter @fias/issue-tracker test",
 		"check": "node checks/src/cli.ts all",
 		"check:static": "node checks/src/cli.ts spec boundaries",
-		"typecheck": "tsc -p checks && tsc -p skills && tsc -p tenants/issue-tracker",
+		"typecheck": "tsc -p checks && tsc -p skills",
 		"lint": "biome check .",
-		"format": "biome check --write .",
-		"db:up": "docker compose -f tenants/issue-tracker/deploy/compose.test.yaml up -d --wait",
-		"db:down": "docker compose -f tenants/issue-tracker/deploy/compose.test.yaml down",
-		"issue-tracker:up": "tenants/issue-tracker/deploy/compose.sh up -d --build --wait",
-		"build": "pnpm --filter @fias/issue-tracker build:web",
-		"issue-tracker:down": "tenants/issue-tracker/deploy/compose.sh down"
+		"format": "biome check --write ."
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",

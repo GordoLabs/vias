@@ -29,7 +29,7 @@ The repository will hold several applications (the issue tracker, then a shop fl
   - The templates: a scaffolder that creates a new app or organization repository with the checks, CI and `AGENTS.md` in place.
 - **The line of responsibility is the tooling.** We expect an organization to change its fork with our skills and to keep the checks passing, because that is what writes down the reasons a merge needs. Merges of changes made that way are ours to make work. Changes made outside the skills, or with the checks switched off, are the organization's own to merge, and a conflict they cause is not a defect in an upstream update.
 - **Dependencies point one way: platform < app < organization's fork.** An app depends on the platform only, and a fork adds only the organization's own code. Apps never depend on each other's code; they meet at a published contract.
-- **Until the issue tracker is extracted**, it stays where it is and imports nothing from this repository by relative path, so that extracting it is a history filter and a package rename.
+- **The issue tracker is the first app**, in `GordoLabs/issue-tracker`. It pins a tag of this repository in `platform.json` and checks it out into `.platform/`, and its decision record (ADR-0004) moved with it.
 
 ## Alternatives
 
@@ -46,7 +46,7 @@ The repository will hold several applications (the issue tracker, then a shop fl
 - Organizations can leave us and keep running. Forks drift, so merges are real work: the layering order, the records and the drift check exist to keep that work small and automatable, and an organization that ignores them will be told so by the checks before it is told by a conflict.
 - A fix reaches an organization as a merge it can read line by line, not as a version number.
 - A change that spans Core and an app is now a Core release, a version bump and a fix in the app. `upgrade-core` becomes routine work in every app repository.
-- Core is still empty and is meant to be extracted from the issue tracker (ADR-0004). That now happens across two repositories, so early Core releases will be frequent and may break.
+- Core is still empty and is meant to be extracted from the issue tracker (ADR-0004, in that app's repository). That now happens across two repositories, so early Core releases will be frequent and may break.
 - The check CLI must run with an app or organization repository as its root, and read the platform's personas and decision records from the pinned platform checkout. `create-tenant`, `deploy`, `place-change`, `orient` and `upgrade-core` must be rewritten for the new shape. The record format, the drift check and the two fork skills are built and run against this repository's check CLI by path until it is published.
 - A git dependency pins one exact tag, with no version ranges, so every platform update is an explicit bump in each app; a bot can open it. Platform releases need tags from the first one an app depends on.
 - Not decided here: where an organization that runs several apps keeps what spans them (its rollout, its shared theme); and where an organization-specific pack lives.

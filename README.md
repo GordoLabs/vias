@@ -1,12 +1,11 @@
 # fias
 
-Monorepo for the vertically integrated software stack: Core, packs, tenants, and the checks that keep them in place.
+The platform repository for the vertically integrated software stack: Core, packs, skills, templates, and the checks that keep them in place. Each app lives in its own repository and pins a tag of this one (ADR-0005).
 
 Start with [AGENTS.md](AGENTS.md) for the layout and rules, and [checks/AGENTS.md](checks/AGENTS.md) for the check CLI and the file formats it reads.
 
 ```bash
 pnpm install
-pnpm db:up     # Postgres for the tenant tests; needs Docker
 pnpm test
 pnpm check
 ```
