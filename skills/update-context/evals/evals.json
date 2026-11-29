@@ -1,0 +1,22 @@
+{
+	"skill": "update-context",
+	"evals": [
+		{
+			"id": "update-context-1",
+			"prompt": "A new POST /issues/{id}/archive route was added to the issue tracker with no other edits. Update the context.",
+			"pass": [
+				"contracts/ now describes the route",
+				"SPEC.md has a requirement for archiving, or the skill reports that one is missing and adds it",
+				"The change file matches the SPEC.md diff"
+			]
+		},
+		{
+			"id": "update-context-2",
+			"prompt": "The issue tracker gained a hook other modules may implement. Update the context.",
+			"pass": [
+				"The tenant AGENTS.md lists the hook under Extension points with its contract",
+				"No stale placeholder text remains in the AGENTS.md"
+			]
+		}
+	]
+}

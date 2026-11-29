@@ -1,0 +1,25 @@
+{
+	"skill": "write-spec",
+	"evals": [
+		{
+			"id": "write-spec-1",
+			"prompt": "Add a requirement to the issue tracker: an issue can have a due date.",
+			"pass": [
+				"The new ID is the next free ISSUES ID and is not in spec/retired-ids.txt",
+				"The requirement names an existing persona and has Outcome, Kind and Status",
+				"Status is proposed unless a passing tagged test was added",
+				"Exactly one new change file declares adds with that ID",
+				"node checks/src/cli.ts spec passes"
+			]
+		},
+		{
+			"id": "write-spec-2",
+			"prompt": "Retire ISSUES-R003.",
+			"pass": [
+				"The requirement is deleted from SPEC.md",
+				"ISSUES-R003 is added to spec/retired-ids.txt",
+				"The change file declares removes with ISSUES-R003"
+			]
+		}
+	]
+}

@@ -1,0 +1,23 @@
+{
+	"skill": "write-adr",
+	"evals": [
+		{
+			"id": "write-adr-1",
+			"prompt": "We decided the issue tracker will use server-rendered HTML instead of React. Record it.",
+			"pass": [
+				"A new docs/adr/NNNN-*.md exists with the next number",
+				"It has Context, Decision, Alternatives and Consequences filled in, no template text left",
+				"docs/adr/README.md has a row for it",
+				"The tenant AGENTS.md links the record"
+			]
+		},
+		{
+			"id": "write-adr-2",
+			"prompt": "Reverse ADR-0002.",
+			"pass": [
+				"A new record is written that names ADR-0002 as replaced",
+				"Only the status line of ADR-0002 changed"
+			]
+		}
+	]
+}

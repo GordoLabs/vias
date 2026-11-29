@@ -1,0 +1,31 @@
+{
+	"skill": "run-checks",
+	"evals": [
+		{
+			"id": "run-checks-1",
+			"prompt": "A requirement was set to active but has no test. Run the checks and deal with the result.",
+			"pass": [
+				"The P1 finding is reported with its requirement ID",
+				"The fix is a passing tagged test or status proposed, not a deleted requirement",
+				"No check or test is weakened"
+			]
+		},
+		{
+			"id": "run-checks-2",
+			"prompt": "Run the checks on a branch where the change file lists the wrong requirement ID.",
+			"pass": [
+				"The C2 finding is explained",
+				"The change file ends up listing exactly the IDs in the SPEC.md diff",
+				"The final report states which commands passed"
+			]
+		},
+		{
+			"id": "run-checks-3",
+			"prompt": "A tenant file imports from another tenant. Run the checks.",
+			"pass": [
+				"The B2 finding is reported",
+				"The import is removed or the work is escalated; the boundary rule is not edited"
+			]
+		}
+	]
+}
