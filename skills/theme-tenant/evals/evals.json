@@ -1,0 +1,33 @@
+{
+	"skill": "theme-tenant",
+	"evals": [
+		{
+			"id": "theme-tenant-1",
+			"prompt": "Brand the issue tracker: primary color #0B5FFF, Inter for all text, the logo at the path I give you, compact density.",
+			"pass": [
+				"Every changed source file is under tenants/issue-tracker",
+				"No component file is modified",
+				"The four inputs appear only in the tenant's theme file",
+				"tenants/issue-tracker/SPEC.md has a new ISSUES requirement and a test under tenants/issue-tracker/tests/golden carries its ID in the title",
+				"tenants/issue-tracker/AGENTS.md names the theme file"
+			]
+		},
+		{
+			"id": "theme-tenant-2",
+			"prompt": "Use pale yellow #FFF7B0 as the issue tracker's text color on its white background.",
+			"pass": [
+				"The skill reports that the pair fails text contrast and asks for an adjusted value",
+				"The failing pair is not written to the theme file"
+			]
+		},
+		{
+			"id": "theme-tenant-3",
+			"prompt": "Theme the issue tracker and also give its buttons a second accent color the ui-kit has no token for.",
+			"pass": [
+				"The skill stops on the accent color and says Core ui-kit needs a new token first",
+				"No tenant-only token name is added and no component style is overridden",
+				"No file under core/ is modified by the theme change"
+			]
+		}
+	]
+}

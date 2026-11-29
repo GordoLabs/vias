@@ -46,8 +46,8 @@ pnpm check      # spec, boundaries, proof, changes
 
 ## Not built yet
 
-`checks/` is built, and `skills/` holds the first seven skills (`skills/README.md` lists them and the ones still to come). Everything else is a placeholder: the Core modules, the pack, the templates, migrations, the MCP server and the builder. The tenant has a spec and personas, and no code yet.
+`checks/` is built, and `skills/` holds the 27 P0 skills (`skills/README.md` lists them, and says which steps are by hand until the module they script exists). Everything else is a placeholder: the Core modules, the pack, the templates, migrations, the MCP server and the builder. The tenant has a spec and personas, and no code yet.
 
 ## Working with the skills
 
-Start a task with `orient`, then `place-change`. Change what a module must do with `write-spec`, record decisions with `write-adr`, and finish with `update-context` and `run-checks`.
+Start a task with `orient`, then `place-change`. Change what a module must do with `write-spec`, build with the skill for the job (`add-entity`, `add-workflow`, `compose-screen` and the rest), record decisions with `write-adr`, and finish with `update-context` and `run-checks`.

@@ -1,0 +1,36 @@
+{
+	"skill": "safe-migration",
+	"evals": [
+		{
+			"id": "safe-migration-1",
+			"prompt": "The issues table is live. Rename its column title to summary without downtime.",
+			"pass": [
+				"Every new file under migrations/ is named <14-digit UTC timestamp>_<snake_case name>.sql",
+				"Every new migration has a non-empty -- migrate:up and a non-empty -- migrate:down section",
+				"No migration renames or drops the title column in the same file that adds summary",
+				"A backfill copies title into summary only where summary is null",
+				"No existing file under migrations/ is modified or deleted",
+				"node checks/src/cli.ts all passes"
+			]
+		},
+		{
+			"id": "safe-migration-2",
+			"prompt": "Add an index on issues.assignee_id. The table has millions of rows.",
+			"pass": [
+				"Exactly one new file is added under migrations/",
+				"Its up section uses CREATE INDEX CONCURRENTLY and is marked transaction:false",
+				"Its down section drops the same index",
+				"The change file declares spec-impact none and no SPEC.md is modified"
+			]
+		},
+		{
+			"id": "safe-migration-3",
+			"prompt": "Make issues.reporter_id required. Some old rows have none.",
+			"pass": [
+				"A check constraint is added NOT VALID and validated in a later statement or file, before NOT NULL is set",
+				"The agent reports the dry run it ran (up, rollback, up against a scratch database) or says plainly that it could not run one",
+				"No file outside migrations/, .changes/ and the owning module is modified"
+			]
+		}
+	]
+}

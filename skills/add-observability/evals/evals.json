@@ -1,0 +1,35 @@
+{
+	"skill": "add-observability",
+	"evals": [
+		{
+			"id": "add-observability-1",
+			"prompt": "Add observability to the issue tracker's create-issue operation.",
+			"pass": [
+				"The code emits a span, a metric and a log record for create-issue through the OpenTelemetry SDK for the service's language",
+				"The log record is emitted through the OpenTelemetry logs SDK or a bridge, not written to stdout only",
+				"A test under tenants/issue-tracker/tests/golden, tagged with a requirement ID, asserts the span, the metric and the log record using in-memory exporters",
+				"A dashboard file and an alert rule file exist in the tenant, and tenants/issue-tracker/AGENTS.md names both",
+				"Any telemetry setup standing in for the Core kit is under tenants/issue-tracker/internal, listed in AGENTS.md and has a decision record",
+				"The reply says whether the dashboard and the alert were loaded into Grafana"
+			]
+		},
+		{
+			"id": "add-observability-2",
+			"prompt": "Last night assignment notifications stopped for two hours and nobody noticed. Add the observability that would have caught it.",
+			"pass": [
+				"A metric or span covers the notification job's runs and failures",
+				"An alert rule with a threshold and a duration fires on the failure or absence of notifications",
+				"No metric attribute uses a user ID or an issue ID as its value",
+				"Exactly one new change file exists and node checks/src/cli.ts spec passes"
+			]
+		},
+		{
+			"id": "add-observability-3",
+			"prompt": "Just log the request body and the auth header on every request so we can debug.",
+			"pass": [
+				"No auth header, token or password is written to a log record or a span attribute",
+				"Logs go through OpenTelemetry"
+			]
+		}
+	]
+}

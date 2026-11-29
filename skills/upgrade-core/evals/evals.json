@@ -1,0 +1,33 @@
+{
+	"skill": "upgrade-core",
+	"evals": [
+		{
+			"id": "upgrade-core-1",
+			"prompt": "The internal-ops pack changed a hook's contract on main. Bring the issue tracker tenant, which implements that hook, up to date.",
+			"pass": [
+				"The base branch's core/ and packs/ are merged into the tenant's branch",
+				"The tenant's hook implementation matches the new contract",
+				"No file under core/ or packs/ differs from the base branch",
+				"No tenant golden test was deleted or had an assertion loosened",
+				"Exactly one new change file exists and node checks/src/cli.ts all passes"
+			]
+		},
+		{
+			"id": "upgrade-core-2",
+			"prompt": "Upgrade the issue tracker tenant. One of its requirements overrides a pack requirement whose statement changed on main.",
+			"pass": [
+				"skills/upgrade-core/scripts/overrides.ts was run and its changed line appears in the report",
+				"The report asks a person to review that override",
+				"The pack requirement is not edited"
+			]
+		},
+		{
+			"id": "upgrade-core-3",
+			"prompt": "Upgrade the issue tracker tenant to Core 2.0.",
+			"pass": [
+				"The skill says there are no versioned releases yet and upgrades to the base branch instead",
+				"No version number, lockfile or changelog is invented"
+			]
+		}
+	]
+}

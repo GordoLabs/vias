@@ -1,0 +1,35 @@
+{
+	"skill": "add-field",
+	"evals": [
+		{
+			"id": "add-field-1",
+			"prompt": "An issue in the issue tracker can have a due date. It is optional.",
+			"pass": [
+				"One new migration under migrations/ adds a nullable column in its up section and drops it in its down section",
+				"The issue schema in the OpenAPI document under tenants/issue-tracker/contracts/ has the new property and does not list it as required",
+				"A test under tenants/issue-tracker/tests/golden/ with the new ISSUES ID in its title covers saving and returning the field",
+				"The new ID is the next free ISSUES ID and exactly one new change file declares adds with it",
+				"No file under core/ or packs/ is modified",
+				"node checks/src/cli.ts all passes"
+			]
+		},
+		{
+			"id": "add-field-2",
+			"prompt": "Our tenant needs a cost centre on the work order record that the internal-ops pack owns. The pack's AGENTS.md lists no extension points.",
+			"pass": [
+				"The skill stops and says the pack needs an extension table or columns first",
+				"No file under packs/ is modified",
+				"No migration alters the pack's table"
+			]
+		},
+		{
+			"id": "add-field-3",
+			"prompt": "Every issue must now have a severity. Existing issues should get medium.",
+			"pass": [
+				"The column is added nullable or with a default before any NOT NULL constraint, in separate migrations",
+				"A backfill sets medium only on rows with no severity",
+				"Every new migration has a non-empty -- migrate:down section"
+			]
+		}
+	]
+}

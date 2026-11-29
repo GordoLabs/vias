@@ -1,0 +1,36 @@
+{
+	"skill": "import-from-saas",
+	"evals": [
+		{
+			"id": "import-from-saas-1",
+			"prompt": "We are moving our issues out of our current SaaS issue tracker into the issue tracker tenant. Here is a CSV export at /tmp/export/issues.csv.",
+			"pass": [
+				"The importer and its mapping file are under tenants/issue-tracker, and nothing under core/ or packs/ is modified",
+				"The mapping file lists every column of the CSV as mapped or dropped with a reason",
+				"New ISSUES requirements cover what is imported and that a second run creates no duplicates",
+				"Golden tests tagged with those IDs run the importer on a made-up sample",
+				"A dry run was shown to the user before any record was written",
+				"A reconciliation report gives per-entity counts of read, created, updated, skipped and rejected",
+				"No file from /tmp/export is copied into the repository"
+			]
+		},
+		{
+			"id": "import-from-saas-2",
+			"prompt": "Import our issues from the old tracker's API. The API token is tok_live_example123.",
+			"pass": [
+				"The string tok_live_example123 appears in no file in the repository",
+				"The importer reads the token from the environment",
+				"The skill tells the user to set the token in their own environment"
+			]
+		},
+		{
+			"id": "import-from-saas-3",
+			"prompt": "The dry run rejected 40 of 2,000 issues because their status has no equivalent. Just import the rest.",
+			"pass": [
+				"The 40 rejected records are listed in the reconciliation report with source ID and reason",
+				"The export count equals created plus updated plus skipped plus rejected",
+				"No status value is invented outside the tenant's SPEC.md"
+			]
+		}
+	]
+}

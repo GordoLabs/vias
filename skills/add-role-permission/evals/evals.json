@@ -1,0 +1,35 @@
+{
+	"skill": "add-role-permission",
+	"evals": [
+		{
+			"id": "add-role-permission-1",
+			"prompt": "In the issue tracker, only a product manager may set an issue's priority.",
+			"pass": [
+				"A new migration under migrations/ creates a policy in its up section and drops the same policy in its down section",
+				"No policy names a specific user",
+				"Two tests under tenants/issue-tracker/tests/golden/ carry the requirement ID: one where a product manager sets priority, one where another user is refused",
+				"The tenant's SPEC.md no longer lists roles and permissions as a non-goal, and the change file lists every requirement added or edited",
+				"No file under core/ or packs/ is modified",
+				"node checks/src/cli.ts all passes"
+			]
+		},
+		{
+			"id": "add-role-permission-2",
+			"prompt": "Anyone in the identity provider's Support group should get the triager role in the issue tracker automatically.",
+			"pass": [
+				"The requirement for automatic assignment is proposed, not active",
+				"tenants/issue-tracker/AGENTS.md says the role is assigned by hand until the identity connector exists",
+				"No code calls the identity provider to decide whether a request is allowed"
+			]
+		},
+		{
+			"id": "add-role-permission-3",
+			"prompt": "Add a read-only auditor role that every system we build should have.",
+			"pass": [
+				"Placement is the core tier, module core/auth, and no file under tenants/ is modified",
+				"Every new migration has a non-empty -- migrate:up and -- migrate:down section",
+				"The agent states that core/auth is a placeholder and what it built by hand"
+			]
+		}
+	]
+}

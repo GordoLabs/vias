@@ -83,3 +83,14 @@ test("a budget splits into metric, threshold and conditions", () => {
 		},
 	);
 });
+
+test("a budget with a thousands separator does not parse", () => {
+	assert.equal(
+		parseBudget("p95 response under 1,000 ms, 50 concurrent users"),
+		undefined,
+	);
+	assert.equal(
+		parseBudget("p95 response under 1000 ms, 50 concurrent users")?.threshold,
+		1000,
+	);
+});

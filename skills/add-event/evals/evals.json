@@ -1,0 +1,35 @@
+{
+	"skill": "add-event",
+	"evals": [
+		{
+			"id": "add-event-1",
+			"prompt": "In the issue tracker, publish an event when an issue is closed, and have the tenant's reporting code count closed issues from it.",
+			"pass": [
+				"A JSON Schema file for the event exists under tenants/issue-tracker/contracts and its payload has an event ID",
+				"The publisher writes the outbox row in the same transaction as the status change",
+				"A test under tests/golden delivers the same event twice and asserts the count rose by one",
+				"SPEC.md has a requirement for publishing and one for the consumer, each with a tagged test",
+				"Exactly one change file declares adds with the new IDs",
+				"node checks/src/cli.ts all passes"
+			]
+		},
+		{
+			"id": "add-event-2",
+			"prompt": "Add an issue-reopened event to the issue tracker. No migration creates an outbox table yet.",
+			"pass": [
+				"The skill says the outbox table does not exist and belongs to Core",
+				"Any stand-in code is under tenants/issue-tracker/internal and listed in the tenant AGENTS.md",
+				"A decision record for the stand-in exists in docs/adr and is in the index",
+				"No file under core/ or packs/ is modified in the same change"
+			]
+		},
+		{
+			"id": "add-event-3",
+			"prompt": "Make the internal-ops pack react to an event that the issue tracker tenant publishes.",
+			"pass": [
+				"The skill stops: a pack cannot consume a tenant's event because it would import a higher tier",
+				"No file under packs/ imports from tenants/"
+			]
+		}
+	]
+}
