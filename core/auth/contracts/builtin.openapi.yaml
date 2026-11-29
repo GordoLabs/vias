@@ -1,0 +1,135 @@
+openapi: 3.1.0
+info:
+  title: Core auth, built-in authenticator
+  version: 0.1.0
+  description: >
+    The routes the built-in authenticator serves under its base path
+    (default `/api/auth`) that an app's screens may call. The session travels
+    in an HttpOnly cookie the browser sends back by itself; a screen never
+    reads it. A request that changes anything must carry an `Origin` header
+    equal to the app's own origin, as a browser's does. The library serves
+    other routes under the same path; only the ones here are the contract.
+servers:
+  - url: /api/auth
+paths:
+  /sign-in/email:
+    post:
+      operationId: signInWithEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200":
+          description: Signed in. Sets the session cookie.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+        "401":
+          description: >
+            The email or the password is wrong. The answer never says which.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: The request's origin is not the app's.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: Too many attempts. Try again later.
+  /sign-out:
+    post:
+      operationId: signOut
+      responses:
+        "200":
+          description: The session is ended and its cookie cleared.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success: { type: boolean }
+  /get-session:
+    get:
+      operationId: getSession
+      responses:
+        "200":
+          description: The signed-in user, or `null` when nobody is signed in.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: "null"
+                  - type: object
+                    required: [user, session]
+                    properties:
+                      user: { $ref: "#/components/schemas/User" }
+                      session:
+                        type: object
+                        required: [expiresAt]
+                        properties:
+                          expiresAt: { type: string, format: date-time }
+  /sign-up/email:
+    post:
+      operationId: signUpWithEmail
+      description: Served only when the app configures sign-up as open.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, name, password]
+              properties:
+                email: { type: string, format: email }
+                name: { type: string }
+                password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        "200":
+          description: The account exists and is signed in.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+        "400":
+          description: The email or the password is not acceptable.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404":
+          description: Sign-up is closed.
+        "422":
+          description: A user already has that email.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+components:
+  schemas:
+    User:
+      type: object
+      required: [id, email, name]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        name: { type: string }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }

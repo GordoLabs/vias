@@ -1,0 +1,21 @@
+# A throwaway Postgres for the Core tests: `pnpm db:up`.
+#
+# It holds no data worth protecting (each test file creates and drops its own
+# database, on a RAM disk), so it has no password and listens on loopback
+# only.
+name: fias-test
+
+services:
+  test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${TEST_DB_PORT:-54330}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
