@@ -39,7 +39,7 @@ Not built yet: P6 and P7 (proposed in `SPEC.md`), the warnings (S4, P4, U4, U5, 
 
 ## Formats
 
-A module is a directory under `core/`, `packs/` or `tenants/`, or one of `checks/`, `mcp/`, `builder/`.
+A module is a directory under `core/`, `packs/` or `tenants/`, or one of `checks/`, `mcp/`, `builder/`. In an app's own repository (one with a `SPEC.md` at its root) the repository is the one module, tier `app`, and the platform is a pinned checkout in `.platform/`, from which Core and pack personas and decision records are read (ADR-0005).
 
 **Requirement**, in a module's `SPEC.md`. The file starts with front matter setting `prefix`; sections use `##`; every `###` is a requirement.
 

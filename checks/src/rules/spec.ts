@@ -5,8 +5,9 @@ import { prefixOf, splitList } from "../spec.ts";
 /** A requirement may name personas from its own tier or a tier below it. */
 function personaAllowed(persona: Persona, module: Module): boolean {
 	if (persona.tier === "core") return true;
-	if (persona.tier === "pack")
-		return module.tier === "pack" || module.tier === "tenant";
+	if (persona.tier === "pack") return module.tier !== "core";
+	if (persona.tier === "app")
+		return module.tier === "app" && module.name === persona.owner;
 	return module.tier === "tenant" && module.name === persona.owner;
 }
 
@@ -22,7 +23,7 @@ export function checkSpec(repo: Repo): Finding[] {
 			findings.push({
 				rule: "S1",
 				level: "error",
-				message: `module ${module.dir} has no SPEC.md`,
+				message: `module ${module.dir || "at the repository root"} has no SPEC.md`,
 				file,
 			});
 			continue;
@@ -82,7 +83,7 @@ export function checkSpec(repo: Repo): Finding[] {
 				} else if (!personaAllowed(persona, module)) {
 					add(
 						"U2",
-						`persona \`${id}\` (${persona.file}) belongs to a higher tier than ${module.dir}`,
+						`persona \`${id}\` (${persona.file}) belongs to a higher tier than ${module.dir || module.name}`,
 					);
 				}
 			}

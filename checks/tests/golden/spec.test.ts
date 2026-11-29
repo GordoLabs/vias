@@ -214,3 +214,32 @@ test("[CHECKS-R006] an active requirement must name a persona from its own tier 
 	});
 	assert.deepEqual(rules(checkSpec(otherTenant)), ["U2"]);
 });
+
+test("[CHECKS-R022] an app's own repository is checked as one module", () => {
+	const app = {
+		"SPEC.md": `---\nmodule: tracker\nprefix: TRACKER\n---\n# Spec\n\n## Section\n\n${requirement("TRACKER-R001", { Persona: "USER, DISPATCHER, REPORTER", Why: "ADR-0001, ADR-0007" })}`,
+		"personas/REPORTER.md": persona("REPORTER"),
+		"docs/adr/0001-own-decision.md": "# ADR-0001\n",
+		".platform/personas/USER.md": persona("USER"),
+		".platform/packs/ops/personas/DISPATCHER.md": persona("DISPATCHER"),
+		".platform/docs/adr/0007-platform-decision.md": "# ADR-0007\n",
+		".platform/core/auth/SPEC.md": "not a spec, and not checked",
+	};
+	const repo = makeRepo(app);
+	assert.deepEqual(
+		repo.modules.map((module) => [module.name, module.tier, module.dir]),
+		[["tracker", "app", ""]],
+	);
+	assert.deepEqual(checkSpec(repo), []);
+
+	const noPlatform = makeRepo({
+		"SPEC.md": app["SPEC.md"],
+		"personas/REPORTER.md": app["personas/REPORTER.md"],
+		"docs/adr/0001-own-decision.md": "# ADR-0001\n",
+	});
+	assert.deepEqual(
+		rules(checkSpec(noPlatform)),
+		["S3", "U2", "U2"],
+		"without the platform checkout its personas and records are unknown",
+	);
+});

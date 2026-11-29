@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 export type Level = "error" | "warning";
 
@@ -12,13 +12,21 @@ export interface Finding {
 	requirement?: string;
 }
 
-export type Tier = "core" | "pack" | "tenant" | "tool";
+export type Tier = "core" | "pack" | "app" | "tenant" | "tool";
 
 export interface Module {
 	name: string;
 	tier: Tier;
-	/** Repo-relative path with forward slashes, e.g. `core/auth`. */
+	/** Repo-relative path with forward slashes, e.g. `core/auth`. Empty when the repository itself is the module. */
 	dir: string;
+}
+
+/** Where an app repository keeps its pinned checkout of the platform. */
+export const PLATFORM_DIR = ".platform";
+
+/** A path inside a module, repo-relative. */
+export function inModule(module: Module, path: string): string {
+	return module.dir === "" ? path : `${module.dir}/${path}`;
 }
 
 /** Top-level directories whose children are modules, and the tier they belong to. */
@@ -40,6 +48,7 @@ const SKIP_DIRS = new Set([
 	"target",
 	".venv",
 	"__pycache__",
+	PLATFORM_DIR,
 ]);
 
 export function isDir(path: string): boolean {
@@ -82,6 +91,14 @@ export function walk(root: string, dir: string): string[] {
 }
 
 export function findModules(root: string): Module[] {
+	// An app's own repository: the root is the one module, and it has a SPEC.md.
+	const rootSpec = read(root, "SPEC.md");
+	if (rootSpec !== undefined) {
+		const named = /^module:[ \t]*(\S+)[ \t]*$/m.exec(
+			rootSpec.split(/^---[ \t]*$/m)[1] ?? "",
+		);
+		return [{ name: named?.[1] ?? basename(root), tier: "app", dir: "" }];
+	}
 	const modules: Module[] = [];
 	for (const [dir, tier] of Object.entries(TIER_DIRS)) {
 		for (const name of list(root, dir)) {

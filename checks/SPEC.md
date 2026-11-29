@@ -64,7 +64,7 @@ A persona file needs an `id` matching its file name, a `name`, a `confidence` of
 **Kind:** behavior
 **Status:** active
 
-An active requirement must name personas that exist at its own tier or a tier below: core personas anywhere, a pack's personas in packs and tenants, a tenant's personas only in that tenant. Proposed requirements are exempt [U2].
+An active requirement must name personas that exist at its own tier or a tier below: core personas anywhere, a pack's personas in packs, apps and tenants, an app's personas only in that app, a tenant's personas only in that tenant. Proposed requirements are exempt [U2].
 
 ## Proof
 
@@ -180,6 +180,18 @@ An edit to an upstream file under an `internal/` directory is a warning, recorde
 **Why:** ADR-0005
 
 A record needs front matter listing `files`, a `Why` line and a `Reapply` line. Listing a file that no longer differs from upstream is an error [D3].
+
+## App repositories
+
+### CHECKS-R022: The checks run with an app's own repository as the root
+
+**Persona:** CONTRIBUTOR
+**Outcome:** A contributor to an app that lives in its own repository gets the same checks as in the platform repository.
+**Kind:** behavior
+**Status:** active
+**Why:** ADR-0005
+
+A repository with a `SPEC.md` at its root is one module, an app. Its own `personas/` are the app's. Core and pack personas, and the platform's decision records, are read from the pinned platform checkout in `.platform/`, which is otherwise not checked.
 
 ## Running the checks
 

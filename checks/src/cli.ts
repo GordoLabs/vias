@@ -1,4 +1,5 @@
-import { resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { loadRepo } from "./load.ts";
 import type { Finding } from "./repo.ts";
 import { checkBoundaries } from "./rules/boundaries.ts";
@@ -25,7 +26,7 @@ options
   --upstream <ref>  what \`drift\` compares a fork against (default: upstream/main, when .customizations/ exists)
   --reports <dir>   where \`proof\` looks for JUnit XML (default: .reports/junit)
   --format <fmt>    text (default) or json
-  --root <dir>      repository root (default: the repository this CLI lives in)
+  --root <dir>      repository root (default: the current directory when it has a SPEC.md, else the repository this CLI lives in)
 `;
 
 export interface RunResult {
@@ -124,9 +125,13 @@ export function run(argv: string[], defaultRoot: string): RunResult {
 }
 
 if (import.meta.main) {
+	// In an app's own repository the CLI runs from the pinned platform checkout, so the root is where it was called.
+	const here = process.cwd();
 	const result = run(
 		process.argv.slice(2),
-		resolve(import.meta.dirname, "../.."),
+		existsSync(join(here, "SPEC.md"))
+			? here
+			: resolve(import.meta.dirname, "../.."),
 	);
 	process.stdout.write(result.stdout);
 	process.exitCode = result.code;

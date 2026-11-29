@@ -1,5 +1,15 @@
+import { join } from "node:path";
 import { asString, parseFrontmatter } from "./frontmatter.ts";
-import { type Finding, findModules, list, type Module, read } from "./repo.ts";
+import {
+	type Finding,
+	findModules,
+	inModule,
+	isDir,
+	list,
+	type Module,
+	PLATFORM_DIR,
+	read,
+} from "./repo.ts";
 import {
 	FIELD_LINE,
 	type ParsedSpec,
@@ -11,8 +21,8 @@ import {
 export interface Persona {
 	id: string;
 	file: string;
-	/** The tier that owns the persona, and the pack or tenant name for those tiers. */
-	tier: "core" | "pack" | "tenant";
+	/** The tier that owns the persona, and the pack, app or tenant name for those tiers. */
+	tier: "core" | "pack" | "app" | "tenant";
 	owner?: string;
 }
 
@@ -41,7 +51,7 @@ export interface LocatedRequirement {
 export function loadRepo(root: string): Repo {
 	const modules = findModules(root);
 	const specs = modules.map((module): LoadedSpec => {
-		const file = `${module.dir}/SPEC.md`;
+		const file = inModule(module, "SPEC.md");
 		const text = read(root, file);
 		return {
 			module,
@@ -52,17 +62,27 @@ export function loadRepo(root: string): Repo {
 
 	const personas: Persona[] = [];
 	const personaFindings: Finding[] = [];
-	loadPersonas(root, "personas", { tier: "core" }, personas, personaFindings);
+	const load = (dir: string, scope: Pick<Persona, "tier" | "owner">) =>
+		loadPersonas(root, dir, scope, personas, personaFindings);
+	// In an app's own repository, Core and pack personas come from the pinned platform checkout.
+	const app = modules.find((module) => module.dir === "");
+	const platform = app ? `${PLATFORM_DIR}/` : "";
+	load(`${platform}personas`, { tier: "core" });
+	if (app) {
+		for (const name of list(root, `${PLATFORM_DIR}/packs`)) {
+			if (isDir(join(root, PLATFORM_DIR, "packs", name)))
+				load(`${PLATFORM_DIR}/packs/${name}/personas`, {
+					tier: "pack",
+					owner: name,
+				});
+		}
+	}
 	for (const module of modules) {
-		if (module.tier !== "pack" && module.tier !== "tenant") continue;
-		const scope = { tier: module.tier, owner: module.name };
-		loadPersonas(
-			root,
-			`${module.dir}/personas`,
-			scope,
-			personas,
-			personaFindings,
-		);
+		if (module.tier === "core" || module.tier === "tool") continue;
+		load(inModule(module, "personas"), {
+			tier: module.tier,
+			owner: module.name,
+		});
 	}
 
 	const retired = new Set(
@@ -73,9 +93,14 @@ export function loadRepo(root: string): Repo {
 	);
 
 	const adrs = new Set<string>();
-	for (const name of list(root, "docs/adr")) {
-		const match = /^(\d{4})-.+\.md$/.exec(name);
-		if (match) adrs.add(`ADR-${match[1]}`);
+	for (const dir of [
+		"docs/adr",
+		...(app ? [`${PLATFORM_DIR}/docs/adr`] : []),
+	]) {
+		for (const name of list(root, dir)) {
+			const match = /^(\d{4})-.+\.md$/.exec(name);
+			if (match) adrs.add(`ADR-${match[1]}`);
+		}
 	}
 
 	return { root, modules, specs, personas, personaFindings, retired, adrs };
