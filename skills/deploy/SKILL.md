@@ -21,7 +21,7 @@ The same images run on every target. Only the Compose profile and the encrypted 
 5. Write the Compose file with one profile per target (`profiles:` on each service):
    - every service, Postgres included, has a `healthcheck:`, and dependents wait with `depends_on: condition: service_healthy`;
    - on the laptop profile every published port binds to localhost, as `127.0.0.1:<host>:<container>`;
-   - migrations are the plain SQL files in `migrations/`, run by dbmate as a one-shot service before the application starts;
+   - migrations are plain SQL files run by dbmate as a one-shot service before the application starts: the Core and pack migrations the system depends on, then the system's own `migrations/`;
    - a setting that is not secret is a plain environment value. A secret is a variable name only, with no value in the file.
 6. Keep secrets in a SOPS-encrypted file per target, next to the Compose file. Encrypt with a key that needs no cloud KMS, and keep the private key out of the repository. Check the file is encrypted before it is staged: every value starts with `ENC[`. Supply the values at start time:
 

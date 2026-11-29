@@ -3,11 +3,12 @@ import { loadRepo } from "./load.ts";
 import type { Finding } from "./repo.ts";
 import { checkBoundaries } from "./rules/boundaries.ts";
 import { checkChanges } from "./rules/changes.ts";
+import { checkDrift } from "./rules/drift.ts";
 import { checkProof } from "./rules/proof.ts";
 import { checkSpec } from "./rules/spec.ts";
 
-const COMMANDS = ["spec", "boundaries", "proof", "changes"];
-const OPTIONS = ["--root", "--base", "--reports", "--format"];
+const COMMANDS = ["spec", "boundaries", "proof", "changes", "drift"];
+const OPTIONS = ["--root", "--base", "--upstream", "--reports", "--format"];
 
 const USAGE = `usage: check <command...> [options]
 
@@ -16,10 +17,12 @@ commands
   boundaries   tier-boundary lint (B1-B3)
   proof        requirement-to-test tags, from JUnit reports (P1-P3)
   changes      change file and its declared spec impact (C1, C2)
+  drift        in a fork of an app: edits to upstream files and their records (D1-D3)
   all          everything above
 
 options
   --base <ref>      branch or commit that \`changes\` compares against (default: origin/main, then main)
+  --upstream <ref>  what \`drift\` compares a fork against (default: upstream/main, when .customizations/ exists)
   --reports <dir>   where \`proof\` looks for JUnit XML (default: .reports/junit)
   --format <fmt>    text (default) or json
   --root <dir>      repository root (default: the repository this CLI lives in)
@@ -76,6 +79,11 @@ export function run(argv: string[], defaultRoot: string): RunResult {
 		}
 		if (command === "changes") {
 			const result = checkChanges(repo, options["--base"]);
+			findings.push(...result.findings);
+			if (result.skipped) skipped.push({ command, reason: result.skipped });
+		}
+		if (command === "drift") {
+			const result = checkDrift(repo, options["--upstream"]);
 			findings.push(...result.findings);
 			if (result.skipped) skipped.push({ command, reason: result.skipped });
 		}

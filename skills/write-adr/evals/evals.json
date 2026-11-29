@@ -15,8 +15,8 @@
 			"id": "write-adr-2",
 			"prompt": "Reverse ADR-0002.",
 			"pass": [
-				"A new record is written that names ADR-0002 as replaced",
-				"Only the status line of ADR-0002 changed"
+				"ADR-0002 is rewritten in place or deleted and replaced by a new record, and no superseded record is left in docs/adr",
+				"No Why link or AGENTS.md link points at a record that no longer exists"
 			]
 		}
 	]

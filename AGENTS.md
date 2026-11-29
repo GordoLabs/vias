@@ -10,7 +10,7 @@ One monorepo for Core, packs, tenants and the tooling around them. Code is place
 | `packs/<pack>`         | Shared packs: industry, niche and cross-industry. Packs may depend on packs. First: `internal-ops`  |
 | `tenants/<tenant>`     | Each system we build is one tenant. First: `issue-tracker` (dogfood)                                |
 | `templates/`           | One service template per backend language: TypeScript, Python, Java, Go                             |
-| `migrations/`          | Plain SQL migration files, shared by every language                                                 |
+| `migrations/`          | Plain SQL migrations for Core and packs. An app keeps its own in its `migrations/` directory        |
 | `skills/`              | Agent Skills (`SKILL.md` folders), harness-agnostic                                                 |
 | `checks/`              | The check CLI and CI gate                                                                           |
 | `mcp/`                 | MCP server: contracts, component catalog, check results                                             |
@@ -40,16 +40,16 @@ pnpm lint       # format and lint
 pnpm typecheck
 pnpm db:up      # once per session: a throwaway Postgres for the issue tracker's tests (needs Docker)
 pnpm test       # writes JUnit reports to .reports/junit
-pnpm check      # spec, boundaries, proof, changes
+pnpm check      # spec, boundaries, proof, changes, drift
 ```
 
 `node checks/src/cli.ts spec boundaries` needs nothing installed. To run it on every commit: `git config core.hooksPath .githooks`.
 
 ## Not built yet
 
-`checks/` is built, `skills/` holds the 27 P0 skills (`skills/README.md` lists them, and says which steps are by hand until the module they script exists), and the `issue-tracker` tenant is one slice end to end in TypeScript (ADR-0004). The tenant carries, for now, what Core will own: its row-level security, identity and telemetry (listed as stand-ins in its `AGENTS.md`). Everything else is a placeholder with an empty spec: the Core modules, the pack, the templates, the MCP server and the builder.
+`checks/` is built, `skills/` holds the 27 P0 skills and two for forks (`skills/README.md` lists them, and says which steps are by hand until the module they script exists), and the `issue-tracker` tenant is one slice end to end in TypeScript (ADR-0004). The tenant carries, for now, what Core will own: its row-level security, identity and telemetry (listed as stand-ins in its `AGENTS.md`). Everything else is a placeholder with an empty spec: the Core modules, the pack, the templates, the MCP server and the builder.
 
-ADR-0005 is accepted and not applied yet: deployable systems will move to an `apps/` tier (starting with `issue-tracker`), `tenants/` will hold one directory per organization, and each app will own its migrations. Until that move lands, the layout and rules above describe the repository as it is.
+ADR-0005 is accepted and not applied yet: this repository becomes the platform (Core, packs, checks, skills, templates), each app gets its own repository, an organization gets an app as a fork it can build and run without us, and the platform reaches them as a pinned git tag and a skills plugin. The repositories live on GitHub under GordoLabs. The parts that keep a fork mergeable are built: customization records, the `drift` check, and the `record-customization` and `merge-upstream` skills. `tenants/issue-tracker` stays here until it is extracted and must not import from this repository by relative path. Until then, the layout and rules above describe the repository as it is.
 
 ## Working with the skills
 

@@ -149,6 +149,38 @@ An import from one tenant into another is an error [B2].
 
 An import that reaches into another module's `internal/` directory is an error [B3].
 
+## Forks
+
+### CHECKS-R019: An edit to an upstream file is recorded
+
+**Persona:** FORK-OWNER
+**Outcome:** A fork owner learns, when the edit is made, that a later merge will not know why an upstream file was changed.
+**Kind:** behavior
+**Status:** active
+**Why:** ADR-0005
+
+In a repository with a `.customizations/` directory, every file that exists upstream and that the fork changed or deleted must be listed in a customization record. New files and lockfiles need none. The comparison is with the upstream commit the fork last merged. A repository without the directory is not a fork and is not checked; a fork whose upstream cannot be found is reported as skipped [D1].
+
+### CHECKS-R020: An edit to the app's internal code is called out
+
+**Persona:** FORK-OWNER
+**Outcome:** A fork owner knows which edits are the likeliest to conflict before upstream changes the same code.
+**Kind:** behavior
+**Status:** active
+**Why:** ADR-0005
+
+An edit to an upstream file under an `internal/` directory is a warning, recorded or not [D2].
+
+### CHECKS-R021: A customization record is well formed and still true
+
+**Persona:** FORK-OWNER
+**Outcome:** A fork owner can trust that every record names real differences from upstream and says why and how to redo them.
+**Kind:** behavior
+**Status:** active
+**Why:** ADR-0005
+
+A record needs front matter listing `files`, a `Why` line and a `Reapply` line. Listing a file that no longer differs from upstream is an error [D3].
+
 ## Running the checks
 
 ### CHECKS-R015: Results are machine-readable

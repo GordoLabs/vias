@@ -24,7 +24,7 @@ The shared workflow template comes with `core/jobs`, which is not built yet, and
    - the named hooks other tiers may implement (`beforeReminderSend`), and any step configuration.
 4. Write the requirements with `write-spec`, taking IDs from `node skills/write-spec/scripts/next-id.ts <module-dir> <count>`: one per persona outcome. At least the path to done, each timeout, and each compensation.
 5. Build it:
-   - **Status column.** A new plain SQL migration in `migrations/` adds the column to the record's table, limited to the statuses from step 3 (see `migrations/README.md`; nothing in the repo runs dbmate yet, so apply it to a development database by hand). On live data, use `safe-migration`.
+   - **Status column.** A new plain SQL migration in the owning module's `migrations/` adds the column to the record's table, limited to the statuses from step 3 (see `migrations/README.md`). On live data, use `safe-migration`.
    - **One job per step**, in the language's job library: graphile-worker (TypeScript), Procrastinate (Python), db-scheduler (Java), River (Go). A job loads the record, exits if the status is not the one it starts from, does its work, then sets the next status and enqueues the next job in one transaction. That check is what makes a retry or a duplicate harmless.
    - **Waits and timeouts.** Enqueue a job to run at the deadline. When it runs, it moves the record to the timeout status only if the status has not moved. Never sleep in a job.
    - **Compensation.** When a step fails for good (the job library's retries are used up), a job runs the compensations of the completed steps in reverse order and sets the failed status.

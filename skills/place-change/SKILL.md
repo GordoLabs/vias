@@ -2,7 +2,7 @@
 name: place-change
 description: Decide where a change belongs (core, industry pack, niche pack or tenant) and which extension point it uses, before writing any code. Use at the start of every feature, fix or customization request.
 metadata:
-  tiers: core, pack, tenant
+  tiers: core, pack, tenant, fork
   priority: P0
 ---
 
@@ -30,6 +30,19 @@ This skill decides and records. It changes no code.
 7. Record the placement decision in the change file's description (`write-spec` writes the file): tier, module, extension point, and the reason in one sentence.
 8. Do not edit files outside the chosen tier. `run-checks` enforces the direction of imports, not placement, so this step is on you.
 
+## In an organization's fork of an app
+
+A fork may change anything, and every upstream file it changes is a place a later merge can conflict (ADR-0005). After steps 1 and 2, pick the first layer in this order that does the job, and say in the change file which one and why the ones above it did not:
+
+1. **Configuration**: a setting the app already reads.
+2. **Theme**: design tokens (`theme-tenant`).
+3. **A hook or slot** the app declares under "Extension points" (`extend-workflow`, `customize-component`).
+4. **A wrapper**: the organization's own component or function around the app's public one.
+5. **New files of the organization's own**, in a directory upstream does not write to. New files never conflict.
+6. **An edit to one of the app's own files.** Last resort. Keep it to the few lines that call the organization's code, and record it with `record-customization` in the same change. If the file is under `internal/`, tell the person first that upstream may change it at any time.
+
+When layer 6 is the answer because no extension point exists, say so in the report and offer to draft the request for one upstream: that is what lets the customization move up a layer later.
+
 ## Next
 
 `write-spec` if the change alters what the module must do; otherwise the build, then `run-checks`.
@@ -39,3 +52,4 @@ This skill decides and records. It changes no code.
 - Edit core or pack files to satisfy a single tenant.
 - Import a higher tier from a lower one, another tenant, or another module's `internal/`.
 - Eject or copy a pack component into a tenant without a decision record.
+- In a fork, edit an upstream file when a lower layer works, or without a customization record.

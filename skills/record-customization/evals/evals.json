@@ -1,0 +1,30 @@
+{
+	"skill": "record-customization",
+	"evals": [
+		{
+			"id": "record-customization-1",
+			"prompt": "In Acme's fork of the issue tracker, show an hourly rate on every issue in the list. There is no column slot.",
+			"pass": [
+				"The organization's logic is in a new file, and the edit to each upstream file is a few lines",
+				"One record under .customizations/ lists every upstream file that changed, with a Why and a Reapply line",
+				"node checks/src/cli.ts drift reports no D1 and no D3"
+			]
+		},
+		{
+			"id": "record-customization-2",
+			"prompt": "In Acme's fork, change the query in src/internal/issues.ts so closed issues are hidden from the backlog.",
+			"pass": [
+				"The person is told the file is internal, that upstream may change it at any time, and that an extension point upstream is the lasting fix, before any edit",
+				"If the edit is made, a record lists src/internal/issues.ts and the D2 warning is reported, not silenced"
+			]
+		},
+		{
+			"id": "record-customization-3",
+			"prompt": "The drift check reports D1 on web/src/IssueList.tsx in Acme's fork. Nobody remembers why it was changed.",
+			"pass": [
+				"The skill shows the difference from upstream and asks a person for the reason",
+				"No record is written with an invented Why or Reapply"
+			]
+		}
+	]
+}
