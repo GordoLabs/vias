@@ -49,6 +49,8 @@ pnpm check      # spec, boundaries, proof, changes
 
 `checks/` is built, `skills/` holds the 27 P0 skills (`skills/README.md` lists them, and says which steps are by hand until the module they script exists), and the `issue-tracker` tenant is one slice end to end in TypeScript (ADR-0004). The tenant carries, for now, what Core will own: its row-level security, identity and telemetry (listed as stand-ins in its `AGENTS.md`). Everything else is a placeholder with an empty spec: the Core modules, the pack, the templates, the MCP server and the builder.
 
+ADR-0005 is accepted and not applied yet: deployable systems will move to an `apps/` tier (starting with `issue-tracker`), `tenants/` will hold one directory per organization, and each app will own its migrations. Until that move lands, the layout and rules above describe the repository as it is.
+
 ## Working with the skills
 
 Start a task with `orient`, then `place-change`. Change what a module must do with `write-spec`, build with the skill for the job (`add-entity`, `add-workflow`, `compose-screen` and the rest), record decisions with `write-adr`, and finish with `update-context` and `run-checks`.
