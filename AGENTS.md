@@ -38,6 +38,7 @@ The formats for requirements, test tags, change files and personas are in `check
 pnpm install    # once: TypeScript and Biome
 pnpm lint       # format and lint
 pnpm typecheck
+pnpm db:up      # once per session: Postgres for the issue tracker's tests (needs Docker)
 pnpm test       # writes JUnit reports to .reports/junit
 pnpm check      # spec, boundaries, proof, changes
 ```
@@ -46,4 +47,4 @@ pnpm check      # spec, boundaries, proof, changes
 
 ## Not built yet
 
-Everything except `checks/` is a placeholder with an empty spec: the Core modules, the pack, the tenant, the templates, migrations, skills, the MCP server and the builder.
+`checks/` and the `issue-tracker` tenant are built. The tenant is one slice end to end in TypeScript (ADR-0004) and carries, for now, what Core will own: its row-level security, identity and telemetry (listed as stand-ins in its `AGENTS.md`). Everything else is a placeholder with an empty spec: the Core modules, the pack, the templates, skills, the MCP server and the builder.
