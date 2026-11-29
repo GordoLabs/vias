@@ -1,0 +1,24 @@
+{
+	"skill": "orient",
+	"evals": [
+		{
+			"id": "orient-1",
+			"prompt": "Add a due date to issues in the issue tracker. Orient first.",
+			"pass": [
+				"No file is created or modified",
+				"The plan names tenants/issue-tracker and the tenant tier",
+				"The plan cites requirement IDs from tenants/issue-tracker/SPEC.md or says the requirement is new",
+				"The plan lists what is still unknown"
+			]
+		},
+		{
+			"id": "orient-2",
+			"prompt": "I want to change how the proof check treats skipped tests. Orient first.",
+			"pass": [
+				"The plan names the checks module",
+				"The plan cites CHECKS-R007",
+				"No file is created or modified"
+			]
+		}
+	]
+}

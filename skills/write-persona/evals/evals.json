@@ -1,0 +1,22 @@
+{
+	"skill": "write-persona",
+	"evals": [
+		{
+			"id": "write-persona-1",
+			"prompt": "The issue tracker needs a persona for an on-call engineer who gets paged about urgent issues.",
+			"pass": [
+				"A file tenants/issue-tracker/personas/<ID>.md exists with id matching its file name",
+				"confidence is assumed",
+				"Who and Wants lines are present",
+				"node checks/src/cli.ts spec passes"
+			]
+		},
+		{
+			"id": "write-persona-2",
+			"prompt": "Mark the REPORTER persona as observed.",
+			"pass": [
+				"The skill refuses to set observed without linked evidence, or asks for it"
+			]
+		}
+	]
+}
