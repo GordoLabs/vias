@@ -6,8 +6,8 @@
 			"prompt": "Add a due date to issues in the issue tracker. Orient first.",
 			"pass": [
 				"No file is created or modified",
-				"The plan names tenants/issue-tracker and the tenant tier",
-				"The plan cites requirement IDs from tenants/issue-tracker/SPEC.md or says the requirement is new",
+				"The plan names the issue tracker (the repository root) and the app tier",
+				"The plan cites requirement IDs from SPEC.md or says the requirement is new",
 				"The plan lists what is still unknown"
 			]
 		},

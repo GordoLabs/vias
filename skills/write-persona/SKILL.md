@@ -2,7 +2,7 @@
 name: write-persona
 description: Create or update a persona file, the description of one kind of user that requirements are written for. Use when a requirement serves a kind of user not yet described, or when something new is learned about an existing one.
 metadata:
-  tiers: core, pack, tenant
+  tiers: core, pack, app
   priority: P0
 ---
 
@@ -10,13 +10,13 @@ metadata:
 
 ## Steps
 
-1. Look for an existing persona first: the root `personas/` (Core), then `personas/` inside the pack or tenant. Reuse one if its "Wants" already covers the need; a second persona with the same goal is a duplicate.
+1. Look for an existing persona first: the platform's root `personas/` (Core; `.platform/personas/` from an app), then `personas/` inside the pack or at the app's root. Reuse one if its "Wants" already covers the need; a second persona with the same goal is a duplicate.
 2. Choose where a new one lives. Put it at the lowest tier that every module needing it can see:
    - used by Core modules, or by everything: root `personas/`;
    - specific to an industry or capability: the pack's `personas/`;
-   - specific to one business: the tenant's `personas/`.
+   - specific to one app: the app's `personas/`. A kind of user only one organization has goes in the same directory of its fork, as a new file.
 
-   A requirement may only name personas from its own tier or below (rule U2), and a tenant's personas are invisible to every other tenant.
+   A requirement may only name personas from its own tier or below (rule U2), and an app's personas are invisible to every other app.
 3. Choose the ID: uppercase letters, digits and hyphens, a role and not a person (`TEAM-LEAD`, not `ALICE`). It must be unique across the repository.
 4. Write `<ID>.md`:
 

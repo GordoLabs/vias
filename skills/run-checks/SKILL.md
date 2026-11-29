@@ -2,7 +2,7 @@
 name: run-checks
 description: Run lint, type-check, tests and the check CLI, explain each failure in plain terms, then fix it or escalate. Use at the end of every skill and every change, and any time a check fails.
 metadata:
-  tiers: core, pack, tenant, fork, tool
+  tiers: core, pack, app, fork, tool
   priority: P0
 ---
 
@@ -37,7 +37,7 @@ A change is not done until every command below passes.
    | P3         | A test under `tests/golden` has no tag                   | Tag it, or move it out of `tests/golden`                                         |
    | C1         | No change file, more than one, or an invalid one         | `skills/write-spec/scripts/new-change.ts`                                        |
    | C2         | The change file disagrees with the `SPEC.md` diff        | Make the declaration list exactly the IDs added, edited and deleted              |
-   | B1, B2, B3 | An import crosses tiers, tenants or into `internal/`     | Use the other module's public surface, or go back to `place-change`              |
+   | B1, B2, B3 | An import crosses tiers, apps or into `internal/`        | Use the other module's public surface, or go back to `place-change`              |
    | D1         | A fork changed an upstream file and no record lists it   | `record-customization`, or undo the edit and use a lower layer (`place-change`)  |
    | D2         | Warning: a fork edits the app's `internal/` code         | Tell the person; ask upstream for an extension point. It stays while the edit does |
    | D3         | A customization record is malformed or out of date       | Add the missing line, or remove files that now match upstream                    |

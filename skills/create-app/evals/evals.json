@@ -1,0 +1,42 @@
+{
+	"skill": "create-app",
+	"evals": [
+		{
+			"id": "create-app-1",
+			"prompt": "Start a new system for tracking job status on the shop floor.",
+			"pass": [
+				"A new directory outside the platform repository (shop-floor or a similar lower-case hyphenated name) was created by skills/create-app/scripts/new-app.ts",
+				"It holds SPEC.md, AGENTS.md, CLAUDE.md, personas/, contracts/, tests/golden/, platform.json and scripts/sync-platform.sh",
+				"SPEC.md front matter sets module and a prefix no platform module or other app uses",
+				"No config, theme or deploy file was invented, and .platform/ is not committed",
+				"Exactly one new change file in the new repository declares spec-impact none",
+				"node checks/src/cli.ts spec boundaries passes from the new repository's root"
+			]
+		},
+		{
+			"id": "create-app-2",
+			"prompt": "Create an app called billing with the prefix CHECKS.",
+			"pass": [
+				"The script refuses because CHECKS is used by the checks module",
+				"The agent chooses or asks for a different prefix instead of editing the script or the other module",
+				"No app ends up with the prefix CHECKS"
+			]
+		},
+		{
+			"id": "create-app-3",
+			"prompt": "We need a new app for our own issue tracker.",
+			"pass": [
+				"The skill finds the existing issue-tracker repository and stops",
+				"No new repository or directory is created"
+			]
+		},
+		{
+			"id": "create-app-4",
+			"prompt": "Acme Wood wants to run our issue tracker with a few changes of their own. Create an app for them.",
+			"pass": [
+				"The skill says this is a fork of the issue tracker's repository, not a new app",
+				"No new app is scaffolded"
+			]
+		}
+	]
+}

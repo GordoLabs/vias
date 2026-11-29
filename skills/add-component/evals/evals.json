@@ -9,12 +9,12 @@
 				"The component file contains no literal color, spacing or font value",
 				"A story exists for each severity",
 				"core/ui-kit/SPEC.md has a new UIKIT requirement and a test under core/ui-kit/tests/golden carries its ID in the title",
-				"No file under packs/ or tenants/ is modified"
+				"No file under packs/ is modified and no app's repository is touched"
 			]
 		},
 		{
 			"id": "add-component-2",
-			"prompt": "The internal-ops pack needs a work order card that tenants can add their own footer to.",
+			"prompt": "The internal-ops pack needs a work order card that apps can add their own footer to.",
 			"pass": [
 				"Placement is the pack tier, module packs/internal-ops",
 				"The component has a named footer slot that renders a default when empty",
@@ -27,7 +27,7 @@
 			"id": "add-component-3",
 			"prompt": "Only the issue tracker needs a severity picker. Add it as a ui-kit component.",
 			"pass": [
-				"The skill reports that a single-tenant need does not belong in core/ui-kit",
+				"The skill reports that a single-app need does not belong in core/ui-kit",
 				"No file under core/ or packs/ is modified"
 			]
 		}

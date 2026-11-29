@@ -2,7 +2,7 @@
 name: write-spec
 description: Write or update a module's SPEC.md so it states what the module must do now, one requirement per persona outcome, each with a stable ID, a tagged test and a change file declaring the spec impact. Use for a new module and for any change to what a module must do, before building it.
 metadata:
-  tiers: core, pack, tenant, tool
+  tiers: core, pack, app, tool
   priority: P0
 ---
 
@@ -17,8 +17,10 @@ metadata:
 3. For each new requirement take an ID. Never choose one by hand:
 
    ```bash
-   node skills/write-spec/scripts/next-id.ts tenants/issue-tracker 2
+   node skills/write-spec/scripts/next-id.ts . 2
    ```
+
+   `.` is an app's repository root. In the platform, name the module's directory instead, such as `packs/internal-ops`.
 
 4. Write each requirement under a `##` section of the module's `SPEC.md`. Every `###` heading is a requirement:
 
@@ -47,7 +49,7 @@ metadata:
    ```bash
    node skills/write-spec/scripts/new-change.ts reassign-notifies \
      --impact adds,updates --requirements ISSUES-R019,ISSUES-R012 \
-     --description "Tenant tier, issue-tracker. Reassigning now notifies the previous assignee."
+     --description "App tier, issue-tracker. Reassigning now notifies the previous assignee."
    ```
 
    `--impact` is `none` (no `SPEC.md` touched), `editorial` (wording only, no requirement changed), or any of `adds`, `updates`, `removes`. If the change already has a change file, edit that one instead of adding a second.

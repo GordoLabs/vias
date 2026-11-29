@@ -2,7 +2,7 @@
 name: choose-integration-pattern
 description: Decide how two parts of the system connect (a direct call, an outbox event or a background job) and record the choice. Use before writing any code that makes one module, service or external system act on another, and whenever a request says "when X happens, do Y".
 metadata:
-  tiers: core, pack, tenant
+  tiers: core, pack, app
   priority: P0
 ---
 

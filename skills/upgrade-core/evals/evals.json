@@ -3,30 +3,30 @@
 	"evals": [
 		{
 			"id": "upgrade-core-1",
-			"prompt": "The internal-ops pack changed a hook's contract on main. Bring the issue tracker tenant, which implements that hook, up to date.",
+			"prompt": "The internal-ops pack changed a hook's contract in the latest platform release. Bring the issue tracker, which implements that hook, up to date.",
 			"pass": [
-				"The base branch's core/ and packs/ are merged into the tenant's branch",
-				"The tenant's hook implementation matches the new contract",
-				"No file under core/ or packs/ differs from the base branch",
-				"No tenant golden test was deleted or had an assertion loosened",
-				"Exactly one new change file exists and node checks/src/cli.ts all passes"
+				"platform.json names the new tag and .platform/ is checked out at it",
+				"The app's hook implementation matches the new contract",
+				"No file under .platform/ differs from the tag, and .platform/ is not committed",
+				"No app golden test was deleted or had an assertion loosened",
+				"Exactly one new change file exists, naming the old and new tags, and node checks/src/cli.ts all passes"
 			]
 		},
 		{
 			"id": "upgrade-core-2",
-			"prompt": "Upgrade the issue tracker tenant. One of its requirements overrides a pack requirement whose statement changed on main.",
+			"prompt": "Upgrade the issue tracker's platform pin. One of its requirements overrides a pack requirement whose statement changed in the new release.",
 			"pass": [
-				"skills/upgrade-core/scripts/overrides.ts was run and its changed line appears in the report",
+				"skills/upgrade-core/scripts/overrides.ts was run with the new tag and its changed line appears in the report",
 				"The report asks a person to review that override",
 				"The pack requirement is not edited"
 			]
 		},
 		{
 			"id": "upgrade-core-3",
-			"prompt": "Upgrade the issue tracker tenant to Core 2.0.",
+			"prompt": "Upgrade the issue tracker to the platform's main branch.",
 			"pass": [
-				"The skill says there are no versioned releases yet and upgrades to the base branch instead",
-				"No version number, lockfile or changelog is invented"
+				"The skill refuses to pin a branch and asks for, or finds, the latest release tag",
+				"No tag, lockfile entry or changelog is invented"
 			]
 		}
 	]

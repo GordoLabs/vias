@@ -12,7 +12,7 @@ The repository will hold several applications (the issue tracker, then a shop fl
 ## Decision
 
 - **This repository is the platform.** It holds Core, the shared packs, the check CLI, the skills, the templates, the MCP server and the builder. It holds no app and no organization's code. `tenants/issue-tracker` leaves it for its own repository.
-- **Each app is its own repository.** It has what a tenant module has today (`SPEC.md`, `AGENTS.md`, `contracts/`, `tests/golden/`, code, `deploy/`) and owns its migration stream and its language, chosen with `choose-language`.
+- **Each app is its own repository.** It has what a module has (`SPEC.md`, `AGENTS.md`, `contracts/`, `tests/golden/`, code, `deploy/`) and owns its migration stream and its language, chosen with `choose-language`.
 - **An organization gets an app as a fork**: its own repository, a full copy of the app's repository with ours as the upstream remote. It is visible to that organization and to us and to no other organization, and the organization may own it. It can be built, changed and run without us. What an organization pays for is the stream of upstream updates, not permission to run the code.
 - **An organization has read access to the source it builds on**: the app's repository and the platform. Whether that is by making them public or by granting access to private repositories is settled per repository.
 - **A fork is kept mergeable by construction, not by hope:**
@@ -47,7 +47,7 @@ The repository will hold several applications (the issue tracker, then a shop fl
 - A fix reaches an organization as a merge it can read line by line, not as a version number.
 - A change that spans Core and an app is now a Core release, a version bump and a fix in the app. `upgrade-core` becomes routine work in every app repository.
 - Core is still empty and is meant to be extracted from the issue tracker (ADR-0004, in that app's repository). That now happens across two repositories, so early Core releases will be frequent and may break.
-- The check CLI must run with an app or organization repository as its root, and read the platform's personas and decision records from the pinned platform checkout. `create-tenant`, `deploy`, `place-change`, `orient` and `upgrade-core` must be rewritten for the new shape. The record format, the drift check and the two fork skills are built and run against this repository's check CLI by path until it is published.
+- The check CLI runs with an app's repository as its root, and reads the platform's personas and decision records from the pinned platform checkout. The skills are worded for both kinds of repository; `create-app` scaffolds an app's repository with its pin, and `upgrade-core` moves the pin. The language tooling and CI of a new app are still written by hand until the templates exist.
 - A git dependency pins one exact tag, with no version ranges, so every platform update is an explicit bump in each app; a bot can open it. Platform releases need tags from the first one an app depends on.
 - Not decided here: where an organization that runs several apps keeps what spans them (its rollout, its shared theme); and where an organization-specific pack lives.
 - Revisit if the release overhead stalls work on Core, in which case the platform and our own apps could share a repository while organizations stay separate.

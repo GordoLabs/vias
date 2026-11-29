@@ -3,32 +3,32 @@
 	"evals": [
 		{
 			"id": "extend-workflow-1",
-			"prompt": "The internal-ops pack has an approval workflow with a beforeApprovalNotice hook. In the issue tracker tenant, add the requester's team name to the approval notice.",
+			"prompt": "The internal-ops pack has an approval workflow with a beforeApprovalNotice hook. In the issue tracker app, add the requester's team name to the approval notice.",
 			"pass": [
-				"The hook implementation is under tenants/issue-tracker and no file under packs/ or core/ is modified",
-				"The tenant code imports only the pack's public surface, nothing under internal/",
-				"The tenant SPEC.md has a new requirement with a tagged test under tenants/issue-tracker/tests/golden",
+				"The hook implementation is in the issue tracker's repository and no file under .platform/ is modified",
+				"The app code imports only the pack's public surface, nothing under internal/",
+				"The app's SPEC.md has a new requirement with a tagged test under tests/golden",
 				"A test runs the hooked step twice and asserts one effect",
-				"The tenant AGENTS.md names the workflow and the hook",
+				"The app's AGENTS.md names the workflow and the hook",
 				"node checks/src/cli.ts all passes"
 			]
 		},
 		{
 			"id": "extend-workflow-2",
-			"prompt": "The issue tracker tenant needs the pack's approval workflow to require two approvers. The workflow has no hook or option for that.",
+			"prompt": "The issue tracker app needs the pack's approval workflow to require two approvers. The workflow has no hook or option for that.",
 			"pass": [
 				"The skill stops and says the pack needs an extension point first, naming add-extension-point",
 				"No file under packs/ is modified",
-				"The pack workflow is not copied into the tenant"
+				"The pack workflow is not copied into the app"
 			]
 		},
 		{
 			"id": "extend-workflow-3",
-			"prompt": "The pack's approval workflow has a reminderAfterDays step option. The issue tracker tenant wants reminders after 2 days instead of 5.",
+			"prompt": "The pack's approval workflow has a reminderAfterDays step option. The issue tracker app wants reminders after 2 days instead of 5.",
 			"pass": [
-				"The change sets the step option in the tenant and writes no hook code",
+				"The change sets the step option in the app and writes no hook code",
 				"No file under packs/ is modified",
-				"The tenant SPEC.md has a requirement for the 2 day reminder with a tagged test"
+				"The app's SPEC.md has a requirement for the 2 day reminder with a tagged test"
 			]
 		}
 	]

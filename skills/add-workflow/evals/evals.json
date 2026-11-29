@@ -15,12 +15,12 @@
 		},
 		{
 			"id": "add-workflow-2",
-			"prompt": "Add an approval workflow to the internal-ops pack: a request is submitted, a manager approves or rejects it, and tenants must be able to run their own logic before the approval notice is sent.",
+			"prompt": "Add an approval workflow to the internal-ops pack: a request is submitted, a manager approves or rejects it, and apps must be able to run their own logic before the approval notice is sent.",
 			"pass": [
-				"The workflow is under packs/internal-ops and no file under tenants/ is modified",
+				"The workflow is under packs/internal-ops and no app's repository is modified",
 				"A named hook exists with a default that does nothing and a contract under packs/internal-ops/contracts",
 				"The pack AGENTS.md lists the hook under Extension points",
-				"The pack code has no branch on a tenant name"
+				"The pack code has no branch on an app name"
 			]
 		},
 		{

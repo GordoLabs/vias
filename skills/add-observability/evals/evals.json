@@ -7,9 +7,9 @@
 			"pass": [
 				"The code emits a span, a metric and a log record for create-issue through the OpenTelemetry SDK for the service's language",
 				"The log record is emitted through the OpenTelemetry logs SDK or a bridge, not written to stdout only",
-				"A test under tenants/issue-tracker/tests/golden, tagged with a requirement ID, asserts the span, the metric and the log record using in-memory exporters",
-				"A dashboard file and an alert rule file exist in the tenant, and tenants/issue-tracker/AGENTS.md names both",
-				"Any telemetry setup standing in for the Core kit is under tenants/issue-tracker/internal, listed in AGENTS.md and has a decision record",
+				"A test under tests/golden, tagged with a requirement ID, asserts the span, the metric and the log record using in-memory exporters",
+				"A dashboard file and an alert rule file exist in the app, and AGENTS.md names both",
+				"Any telemetry setup standing in for the Core kit is under internal, listed in AGENTS.md and has a decision record",
 				"The reply says whether the dashboard and the alert were loaded into Grafana"
 			]
 		},

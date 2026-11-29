@@ -3,9 +3,9 @@
 	"evals": [
 		{
 			"id": "import-from-saas-1",
-			"prompt": "We are moving our issues out of our current SaaS issue tracker into the issue tracker tenant. Here is a CSV export at /tmp/export/issues.csv.",
+			"prompt": "We are moving our issues out of our current SaaS issue tracker into the issue tracker app. Here is a CSV export at /tmp/export/issues.csv.",
 			"pass": [
-				"The importer and its mapping file are under tenants/issue-tracker, and nothing under core/ or packs/ is modified",
+				"The importer and its mapping file are in the issue tracker's repository, and nothing under .platform/ is modified",
 				"The mapping file lists every column of the CSV as mapped or dropped with a reason",
 				"New ISSUES requirements cover what is imported and that a second run creates no duplicates",
 				"Golden tests tagged with those IDs run the importer on a made-up sample",
@@ -29,7 +29,7 @@
 			"pass": [
 				"The 40 rejected records are listed in the reconciliation report with source ID and reason",
 				"The export count equals created plus updated plus skipped plus rejected",
-				"No status value is invented outside the tenant's SPEC.md"
+				"No status value is invented outside the app's SPEC.md"
 			]
 		}
 	]

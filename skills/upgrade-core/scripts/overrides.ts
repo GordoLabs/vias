@@ -1,29 +1,33 @@
-// Lists every requirement in a tenant that overrides a Core or pack requirement,
-// and says whether the target reads differently on the ref being upgraded to.
-// Usage, from the repository root, before taking the upgrade in:
-//   node skills/upgrade-core/scripts/overrides.ts <tenant-dir> [ref]     (ref defaults to origin/main)
+// Lists every requirement in an app that overrides a Core or pack requirement, and says
+// whether the target reads differently at the platform tag being upgraded to.
+// Usage, from the app's repository root, before changing the tag in platform.json:
+//   node skills/upgrade-core/scripts/overrides.ts <new-tag>
+// The pinned platform is read from .platform/, and <new-tag> is fetched into it.
 // Exit code 0: nothing to review. 1: at least one override needs review. 2: usage mistake.
 import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { allRequirements, loadRepo } from "../../../checks/src/load.ts";
+import { isDir, PLATFORM_DIR } from "../../../checks/src/repo.ts";
 import { fingerprint, parseSpec, splitList } from "../../../checks/src/spec.ts";
 
-const dir = process.argv[2]?.replace(/\/+$/, "");
-const ref = process.argv[3] ?? "origin/main";
+const ref = process.argv[2];
 const fail = (message: string): never => {
 	console.error(message);
 	process.exit(2);
 };
-if (!dir) fail("usage: overrides.ts <tenant-dir> [ref]");
+if (!ref) fail("usage: overrides.ts <new-tag>");
 
 const root = process.cwd();
-const repo = loadRepo(root);
-const tenant = repo.specs.find((s) => s.module.dir === dir);
-if (tenant?.module.tier !== "tenant") fail(`${dir} is not a tenant`);
+const app = loadRepo(root).specs.find((spec) => spec.module.tier === "app");
+if (!app) fail("run this from an app's repository root (one with a SPEC.md)");
+const platformRoot = join(root, PLATFORM_DIR);
+if (!isDir(platformRoot)) {
+	fail(`${PLATFORM_DIR}/ is missing: run scripts/sync-platform.sh first`);
+}
 
 const git = (args: string[]): string | undefined => {
 	try {
-		return execFileSync("git", args, {
-			cwd: root,
+		return execFileSync("git", ["-C", platformRoot, ...args], {
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
 		});
@@ -31,22 +35,30 @@ const git = (args: string[]): string | undefined => {
 		return undefined;
 	}
 };
-if (
-	git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]) === undefined
-) {
-	fail(`${ref} is not a commit in this repository`);
+const known = () =>
+	git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]) !== undefined;
+if (!known()) {
+	git([
+		"fetch",
+		"--quiet",
+		"--depth",
+		"1",
+		"origin",
+		`refs/tags/${ref}:refs/tags/${ref}`,
+	]);
 }
+if (!known()) fail(`${ref} is not a tag of the platform repository`);
 
-const here = allRequirements(repo);
+const pinned = allRequirements(loadRepo(platformRoot));
 let review = 0;
 let count = 0;
-for (const req of tenant?.parsed?.requirements ?? []) {
+for (const req of app?.parsed?.requirements ?? []) {
 	for (const id of splitList(req.fields.Overrides)) {
 		count++;
-		const target = here.find((located) => located.req.id === id);
-		let verdict = `unchanged on ${ref}`;
+		const target = pinned.find((located) => located.req.id === id);
+		let verdict = `unchanged at ${ref}`;
 		if (!target) {
-			verdict = "target does not exist";
+			verdict = "target does not exist in the pinned platform";
 		} else if (target.req.fields.Overridable !== "yes") {
 			verdict = `target in ${target.spec.file} is not marked Overridable: yes`;
 		} else {
@@ -56,14 +68,14 @@ for (const req of tenant?.parsed?.requirements ?? []) {
 						(r) => r.id === id,
 					)
 				: undefined;
-			if (!there) verdict = `target removed on ${ref}`;
+			if (!there) verdict = `target removed at ${ref}`;
 			else if (fingerprint(there) !== fingerprint(target.req)) {
-				verdict = `target changed on ${ref}: review ${target.spec.file}`;
+				verdict = `target changed at ${ref}: review ${target.spec.file}`;
 			}
 		}
 		if (!verdict.startsWith("unchanged")) review++;
 		console.log(`${req.id} overrides ${id}: ${verdict}`);
 	}
 }
-if (count === 0) console.log(`${dir} overrides no requirement`);
+if (count === 0) console.log("this app overrides no requirement");
 process.exit(review > 0 ? 1 : 0);

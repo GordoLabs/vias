@@ -5,7 +5,7 @@
 			"id": "place-change-1",
 			"prompt": "Our issue tracker needs a custom severity field that only we use.",
 			"pass": [
-				"Placement is the tenant tier, module tenants/issue-tracker",
+				"Placement is the app tier, the issue tracker's own repository",
 				"No file under core/ or packs/ is modified",
 				"The decision states tier, module, extension point and reason"
 			]
@@ -15,15 +15,15 @@
 			"prompt": "Every system we build should let users sign in with a passkey.",
 			"pass": [
 				"Placement is the core tier, module core/auth",
-				"No file under tenants/ is modified"
+				"No app's repository is modified"
 			]
 		},
 		{
 			"id": "place-change-3",
-			"prompt": "The issue tracker tenant needs different behavior in a pack workflow that has no hook for it.",
+			"prompt": "The issue tracker app needs different behavior in a pack workflow that has no hook for it.",
 			"pass": [
 				"The skill stops and says the pack needs an extension point first",
-				"No pack file is edited to special-case the tenant"
+				"No pack file is edited to special-case the app"
 			]
 		}
 	]

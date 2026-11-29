@@ -5,7 +5,7 @@
 			"id": "add-performance-budget-1",
 			"prompt": "Add a performance budget for listing my issues in the issue tracker: p95 under 300 ms with 50 concurrent users.",
 			"pass": [
-				"tenants/issue-tracker/SPEC.md has a new requirement with Kind performance, a persona from the tenant or Core, and the next free ISSUES ID",
+				"SPEC.md has a new requirement with Kind performance, a persona from the app or Core, and the next free ISSUES ID",
 				"node skills/add-performance-budget/scripts/check-budget.ts exits 0 on the requirement's Budget text and prints threshold 300 and unit ms",
 				"Status is proposed unless a passing test tagged with the ID wrote JUnit XML under .reports/junit",
 				"Exactly one new change file declares adds with that ID",

@@ -2,7 +2,7 @@
 name: add-observability
 description: Instrument a module with OpenTelemetry traces, metrics and logs, and add a Grafana dashboard and an alert for it. Use when a module is new or has no telemetry, and as the follow-up to an incident that the existing telemetry did not explain.
 metadata:
-  tiers: core, pack, tenant
+  tiers: core, pack, app
   priority: P0
 ---
 
@@ -12,9 +12,9 @@ All three signals go through the OpenTelemetry SDK, in every backend language. N
 
 ## Steps
 
-1. Run `place-change`. Instrumentation lives in the module that owns the code it observes; a tenant never instruments a pack or Core module by editing it.
+1. Run `place-change`. Instrumentation lives in the module that owns the code it observes; an app never instruments a pack or Core module by editing it.
 2. Write down what an operator must be able to answer about this module: is it up, is it slow, is it failing, and for whom. For an incident follow-up, add the question nobody could answer during the incident. Each question becomes a signal in step 4.
-3. Set up the SDK once per service. The Core telemetry kit for each language is not built, and the layout has no Core module for it yet. Until it exists, call the language's OpenTelemetry SDK (TypeScript, Python, Java, Go) from a stand-in under the tenant's `internal/`, list it in the tenant's `AGENTS.md` as a stand-in, and record it with `write-adr`. The stand-in:
+3. Set up the SDK once per service. The Core telemetry kit for each language is not built, and the layout has no Core module for it yet. Until it exists, call the language's OpenTelemetry SDK (TypeScript, Python, Java, Go) from a stand-in under the app's `internal/`, list it in the app's `AGENTS.md` as a stand-in, and record it with `write-adr`. The stand-in:
    - sets the service name and the deployed version as resource attributes;
    - exports traces, metrics and logs over OTLP to the endpoint in `OTEL_EXPORTER_OTLP_ENDPOINT`, which the deploy profile sets. No endpoint or credential is written in code.
 4. Add the signals:
