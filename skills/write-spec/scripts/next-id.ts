@@ -2,9 +2,11 @@
 // Usage, from the repository root: node skills/write-spec/scripts/next-id.ts <module-dir> [count]
 import { loadRepo } from "../../../checks/src/load.ts";
 
-const dir = process.argv[2]?.replace(/\/+$/, "");
+// In an app's own repository the module is the repository: pass `.`.
+const given = process.argv[2]?.replace(/\/+$/, "");
+const dir = given === "." ? "" : given;
 const count = Number(process.argv[3] ?? "1");
-if (!dir || !Number.isInteger(count) || count < 1) {
+if (dir === undefined || !Number.isInteger(count) || count < 1) {
 	console.error("usage: next-id.ts <module-dir> [count]");
 	process.exit(2);
 }
@@ -12,7 +14,7 @@ if (!dir || !Number.isInteger(count) || count < 1) {
 const repo = loadRepo(process.cwd());
 const spec = repo.specs.find((s) => s.module.dir === dir);
 if (!spec) {
-	console.error(`${dir} is not a module`);
+	console.error(`${given} is not a module`);
 	process.exit(1);
 }
 const prefix = spec.parsed?.prefix;
