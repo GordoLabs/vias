@@ -7,7 +7,7 @@
 ## Use it from an app
 
 ```ts
-import { createBuiltinAuthenticator } from "@fias/auth";
+import { createBuiltinAuthenticator } from "@vias/auth";
 
 const auth = createBuiltinAuthenticator({
 	pool: authPool, // a login role granted auth_service; not the app's own pool
