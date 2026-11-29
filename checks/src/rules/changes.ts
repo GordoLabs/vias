@@ -23,7 +23,7 @@ interface Declaration {
 	requirements: string[];
 }
 
-function git(root: string, args: string[]): string | undefined {
+export function git(root: string, args: string[]): string | undefined {
 	try {
 		return execFileSync("git", args, {
 			cwd: root,
@@ -37,7 +37,10 @@ function git(root: string, args: string[]): string | undefined {
 }
 
 /** Paths that differ between the merge base and the working tree, with `A`, `M` or `D`. */
-function changedFiles(root: string, mergeBase: string): Map<string, string> {
+export function changedFiles(
+	root: string,
+	mergeBase: string,
+): Map<string, string> {
 	const changed = new Map<string, string>();
 	const diff = git(root, [
 		"diff",

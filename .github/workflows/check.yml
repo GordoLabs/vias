@@ -16,19 +16,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    services:
-      # The issue tracker's tests create a throwaway database per test file.
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 54329:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 2s
-          --health-timeout 3s
-          --health-retries 30
     steps:
       - uses: actions/checkout@v5
         with:
@@ -45,8 +32,6 @@ jobs:
         run: pnpm typecheck
       - name: Spec format and tier boundaries
         run: node checks/src/cli.ts spec boundaries
-      - name: The screen builds
-        run: pnpm build
       - name: Tests
         run: pnpm test
       - name: Every requirement is proven

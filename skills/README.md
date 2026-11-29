@@ -2,7 +2,7 @@
 
 Agent Skills in the open format: one folder per skill, holding a `SKILL.md`, optional `scripts/` and an `evals/evals.json`. They work in any agent that supports the format. `.claude/skills` is a link to this folder, so Claude Code loads them from a checkout.
 
-All 27 P0 skills from Skills v0 are here. The usual chain is `orient`, `place-change`, `write-spec`, the build skill, `update-context`, `run-checks`.
+All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of an app (ADR-0005). The usual chain is `orient`, `place-change`, `write-spec`, the build skill, `update-context`, `run-checks`.
 
 ## Orientation and placement
 
@@ -48,6 +48,15 @@ All 27 P0 skills from Skills v0 are here. The usual chain is `orient`, `place-ch
 | [add-extension-point](add-extension-point/SKILL.md) | `place-change` found no suitable hook or slot    |                 |
 | [upgrade-core](upgrade-core/SKILL.md)               | Core or a pack changed under a tenant            | `overrides.ts`  |
 
+## Forks
+
+| Skill                                             | Use it                                                   | Script                 |
+| ------------------------------------------------- | -------------------------------------------------------- | ---------------------- |
+| [record-customization](record-customization/SKILL.md) | A fork changes one of the app's own files                | `new-customization.ts` |
+| [merge-upstream](merge-upstream/SKILL.md)             | Upstream has updates for a fork                          | `merge-context.ts`     |
+
+A fork is a repository with a `.customizations/` directory. `place-change` lists the layers to try before editing an upstream file, and the `drift` check (D1 to D3) reports edits that have no record. Both skills run against this repository's check CLI by path; a fork gets the CLI and the skills as versioned releases once those exist.
+
 ## Connectors, deploy and operate
 
 | Skill                                     | Use it                                  | Script |
@@ -77,7 +86,7 @@ All 27 P0 skills from Skills v0 are here. The usual chain is `orient`, `place-ch
 
 ## What the build skills cannot do yet
 
-The Core modules, the pack and the templates are placeholders, so 20 of these skills describe work whose generators do not exist. Each one names the tool Core v0 Stack prescribes and says, in the step, what to do by hand until the module or template is built. Only the seven scripts above are real automation. When a module or template lands, the skills that depend on it are revised in the same change, replacing each by-hand step with the script or generator:
+The Core modules, the pack and the templates are placeholders, so 20 of these skills describe work whose generators do not exist. Each one names the tool Core v0 Stack prescribes and says, in the step, what to do by hand until the module or template is built. Only the nine scripts above are real automation. When a module or template lands, the skills that depend on it are revised in the same change, replacing each by-hand step with the script or generator:
 
 - `core/data` and the templates: `add-entity`, `add-field`, `safe-migration`, `add-role-permission`.
 - `core/jobs`: `add-event`, `add-workflow`, `extend-workflow`.

@@ -2,7 +2,7 @@
 name: run-checks
 description: Run lint, type-check, tests and the check CLI, explain each failure in plain terms, then fix it or escalate. Use at the end of every skill and every change, and any time a check fails.
 metadata:
-  tiers: core, pack, tenant, tool
+  tiers: core, pack, tenant, fork, tool
   priority: P0
 ---
 
@@ -22,7 +22,7 @@ A change is not done until every command below passes.
    ```
 
    `pnpm test` writes the JUnit reports that `proof` reads, so it must run before the check CLI. For findings as data: `node checks/src/cli.ts all --format json`.
-2. If the output says `changes` was skipped, read the reason. "No base" on a branch means you must pass `--base <ref>` (normally `main`). A skipped check has not passed.
+2. If the output says `changes` was skipped, read the reason. "No base" on a branch means you must pass `--base <ref>` (normally `main`). In a fork, `drift` is skipped when the `upstream` remote is missing or not fetched: add it, `git fetch upstream`, and run again. A skipped check has not passed.
 3. For each finding, fix the cause, not the symptom:
 
    | Rule       | What it means                                            | Fix                                                                              |
@@ -38,6 +38,9 @@ A change is not done until every command below passes.
    | C1         | No change file, more than one, or an invalid one         | `skills/write-spec/scripts/new-change.ts`                                        |
    | C2         | The change file disagrees with the `SPEC.md` diff        | Make the declaration list exactly the IDs added, edited and deleted              |
    | B1, B2, B3 | An import crosses tiers, tenants or into `internal/`     | Use the other module's public surface, or go back to `place-change`              |
+   | D1         | A fork changed an upstream file and no record lists it   | `record-customization`, or undo the edit and use a lower layer (`place-change`)  |
+   | D2         | Warning: a fork edits the app's `internal/` code         | Tell the person; ask upstream for an extension point. It stays while the edit does |
+   | D3         | A customization record is malformed or out of date       | Add the missing line, or remove files that now match upstream                    |
 
 4. Escalate to a person, with the finding quoted, instead of fixing when the only fix would be to:
    - weaken, skip or delete a check or a test;

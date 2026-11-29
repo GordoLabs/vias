@@ -23,7 +23,13 @@ test("[CHECKS-R015] results are machine-readable and the exit code says pass or 
 	assert.equal(ok.code, 0);
 	const report = JSON.parse(ok.stdout);
 	assert.equal(report.ok, true);
-	assert.deepEqual(report.ran, ["spec", "boundaries", "proof", "changes"]);
+	assert.deepEqual(report.ran, [
+		"spec",
+		"boundaries",
+		"proof",
+		"changes",
+		"drift",
+	]);
 	assert.equal(
 		report.skipped[0].command,
 		"changes",

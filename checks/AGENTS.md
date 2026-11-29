@@ -31,12 +31,15 @@ node checks/src/cli.ts all --format json
 | B1   | `boundaries` | A lower tier never imports a higher one (core < pack < tenant)                           |
 | B2   | `boundaries` | Tenants never import each other                                                          |
 | B3   | `boundaries` | No module imports another module's `internal/` code                                      |
+| D1   | `drift`      | In a fork, every changed or deleted upstream file is listed in a customization record    |
+| D2   | `drift`      | In a fork, an edit to upstream's `internal/` code is a warning                           |
+| D3   | `drift`      | Customization records are well formed and list only files that still differ              |
 
 Not built yet: P6 and P7 (proposed in `SPEC.md`), the warnings (S4, P4, U4, U5, C7), C3 to C6, C8, U3, the tier rules T1 to T3, waivers and the traceability table.
 
 ## Formats
 
-A module is a directory under `core/`, `packs/` or `tenants/`, or one of `checks/`, `mcp/`, `builder/`.
+A module is a directory under `core/`, `packs/` or `tenants/`, or one of `checks/`, `mcp/`, `builder/`. In an app's own repository (one with a `SPEC.md` at its root) the repository is the one module, tier `app`, and the platform is a pinned checkout in `.platform/`, from which Core and pack personas and decision records are read (ADR-0005).
 
 **Requirement**, in a module's `SPEC.md`. The file starts with front matter setting `prefix`; sections use `##`; every `###` is a requirement.
 
@@ -85,6 +88,21 @@ confidence: assumed
 **Wants:** To know who is doing what.
 ```
 
+**Customization record**, one per customization, any name, under `.customizations/` in an organization's fork of an app (ADR-0005). The directory marks the repository as a fork; `drift` compares it with `upstream/main`, or with `--upstream <ref>`.
+
+```markdown
+---
+
+files: [src/app.ts, web/src/IssueList.tsx]
+requirements: [ACME-R004]
+---
+
+**Why:** Acme bills by the hour, so every issue shows its hourly rate.
+**Reapply:** Keep the `rate` column in the list query and the Rate cell in the row. If upstream adds a column slot, move the cell there and delete this record.
+```
+
+`files` lists every upstream file the customization changed or deleted; an entry ending in `/` covers a directory. `Why` is the organization's reason. `Reapply` tells a later merge what must survive and when the record can go.
+
 ## Rules for changing this module
 
 - No runtime dependencies: Node standard library only (ADR-0001). Stay within erasable TypeScript syntax.
@@ -95,10 +113,10 @@ confidence: assumed
 ## Layout
 
 - `src/cli.ts`: argument parsing and output.
-- `src/rules/`: one file per command.
+- `src/rules/`: one file per command. `drift.ts` also exports the record parser the `merge-upstream` skill uses.
 - `src/spec.ts`, `src/load.ts`, `src/junit.ts`, `src/frontmatter.ts`: parsers.
 - `tests/golden/`: one tagged test per requirement. `tests/`: untagged parser tests.
 
 ## Decisions
 
-ADR-0001 (no dependencies), ADR-0002 (language-neutral boundary lint), ADR-0003 (format details).
+ADR-0001 (no dependencies), ADR-0002 (language-neutral boundary lint), ADR-0003 (format details), ADR-0005 (forks and the drift rules).

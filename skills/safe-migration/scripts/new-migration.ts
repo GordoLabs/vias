@@ -1,5 +1,7 @@
 // Creates an empty, timestamped SQL migration with the up and down sections dbmate reads.
-// Usage, from the repository root: node skills/safe-migration/scripts/new-migration.ts <name>
+// Usage, from the repository root: node skills/safe-migration/scripts/new-migration.ts <name> [module-dir]
+// With a module directory (tenants/issue-tracker) the file goes in that module's own migrations/;
+// without one it goes in the root migrations/, which holds Core and pack migrations.
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -9,9 +11,13 @@ if (!name || !/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(name)) {
 	process.exit(2);
 }
 
-const dir = join(process.cwd(), "migrations");
+const owner = (process.argv[3] ?? "").replace(/\/+$/, "");
+const relative = owner === "" ? "migrations" : `${owner}/migrations`;
+const dir = join(process.cwd(), relative);
 if (!existsSync(dir)) {
-	console.error("no migrations/ directory here: run from the repository root");
+	console.error(
+		`no ${relative}/ directory here: run from the repository root, and create the directory for a module's first migration`,
+	);
 	process.exit(1);
 }
 
@@ -22,7 +28,7 @@ for (const file of readdirSync(dir)) {
 	const match = /^(\d+)_(.+)\.sql$/.exec(file);
 	if (!match) continue;
 	if (match[2] === name) {
-		console.error(`migrations/${file} already uses the name ${name}`);
+		console.error(`${relative}/${file} already uses the name ${name}`);
 		process.exit(1);
 	}
 	if (match[1] > latest) latest = match[1];
@@ -38,4 +44,4 @@ const file = `${version}_${name}.sql`;
 writeFileSync(join(dir, file), "-- migrate:up\n\n\n-- migrate:down\n\n", {
 	flag: "wx",
 });
-console.log(`migrations/${file}`);
+console.log(`${relative}/${file}`);

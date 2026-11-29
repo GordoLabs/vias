@@ -25,7 +25,7 @@ const LANGUAGES: Record<string, Language> = {
 	".java": "java",
 };
 
-const RANK: Record<string, number> = { core: 0, pack: 1, tenant: 2 };
+const RANK: Record<string, number> = { core: 0, pack: 1, app: 2, tenant: 3 };
 
 interface Import {
 	specifier: string;

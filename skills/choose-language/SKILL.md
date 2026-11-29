@@ -30,7 +30,7 @@ The default is one modular monolith per system, in one language. This skill pick
    The UI is TypeScript whatever you pick. If two fit equally, pick either and say in the record that it was a tie. A language outside the four is a question for a person, not a choice this skill makes.
 5. Start the service from `templates/<language>/`. No template is built yet (`templates/README.md`), so until one is, do it by hand: create the smallest service that starts inside `tenants/<name>/`, using only the tools in that language's row, and note in the record that it was not generated. Then:
    - code other modules must not import goes under `internal/`;
-   - schema changes are plain SQL files in `migrations/`, run by dbmate. A single-language system may use its language's own migration tool only with its own decision record;
+   - schema changes are plain SQL files in the system's own `migrations/` directory, run by dbmate. A single-language system may use its language's own migration tool only with its own decision record;
    - the test command writes JUnit XML into `.reports/junit/`, and the tenant's `AGENTS.md` says how to run it. The root `pnpm test` runs only `checks/tests` today;
    - a Core kit for the language does not exist yet. Anything standing in for one follows the stand-in rule in `place-change`.
 6. Record the decision:

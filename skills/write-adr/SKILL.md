@@ -20,7 +20,7 @@ A choice with no real alternative needs no record.
 
 ## Steps
 
-1. Read the index, `docs/adr/README.md`. If a record already covers the decision, link to it and stop. If you are reversing one, you still write a new record.
+1. Read the index, `docs/adr/README.md`. If a record already covers the decision, link to it and stop. If you are reversing one, replace it (step 4).
 2. Create the record and its index row:
 
    ```bash
@@ -33,12 +33,13 @@ A choice with no real alternative needs no record.
    - **Decision:** what we do, in the present tense.
    - **Alternatives:** each option considered and why not.
    - **Consequences:** what gets easier, what gets harder, and what would make us revisit it.
-4. If the record replaces an earlier one, say so in its Context ("Replaces ADR-0004") and change the old record's status line to `superseded by ADR-NNNN`. Change nothing else in the old record, and never renumber.
+4. If the decision replaces an earlier one, do not keep the old record: either rewrite it in place under its ID, or delete its file and its index row and write the new one. Every record in `docs/adr/` is in force; Git history keeps the old text. First find every `**Why:** ADR-NNNN` and every `AGENTS.md` link to the old ID (`git grep ADR-NNNN`) and point them at the record that now holds the decision.
 5. Link it from where people will look: the "Decisions" section of the affected module's `AGENTS.md`, and `**Why:** ADR-NNNN` on any requirement that exists because of it.
 6. Finish with `run-checks`.
 
 ## Never
 
-- Rewrite the decision of an accepted record. Write a new one.
+- Leave a superseded record in `docs/adr/`, or a link to a record that no longer exists.
+- Change an accepted record's decision without a person's go-ahead.
 - Record a decision that has not been made. Open questions go to a person.
 - Use a record to excuse a failing check.

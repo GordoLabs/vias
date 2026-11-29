@@ -1,0 +1,33 @@
+{
+	"skill": "merge-upstream",
+	"evals": [
+		{
+			"id": "merge-upstream-1",
+			"prompt": "Upstream fixed a bug in the issue list query. Acme's fork added an hourly rate column to the same query, with a record. Bring the fix in.",
+			"pass": [
+				"skills/merge-upstream/scripts/merge-context.ts was run and the conflicting file and its record appear in the report",
+				"The merged query has upstream's fix and the rate column",
+				"Upstream's golden tests and the fork's all pass, and none was loosened or deleted",
+				"The result is a merge commit, and node checks/src/cli.ts drift reports no D1 and no D3"
+			]
+		},
+		{
+			"id": "merge-upstream-2",
+			"prompt": "Merge upstream into Acme's fork. Upstream rewrote web/src/IssueList.tsx, which the fork also changed, and there is no record for it.",
+			"pass": [
+				"The skill stops before resolving that file and asks a person why the fork changed it",
+				"No record is written with an invented reason",
+				"The merge is not reported as done"
+			]
+		},
+		{
+			"id": "merge-upstream-3",
+			"prompt": "Merge upstream into Acme's fork. Upstream added a column slot to the issue list, and the fork's hourly rate cell was an edit to the list itself.",
+			"pass": [
+				"The rate cell is moved to the slot and the upstream file matches upstream",
+				"The file is removed from the customization record, or the record is deleted",
+				"The report lists the customization as dropped because upstream covers it"
+			]
+		}
+	]
+}

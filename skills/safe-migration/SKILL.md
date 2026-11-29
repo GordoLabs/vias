@@ -24,10 +24,10 @@ Old code and new code both run against the database during a deploy. Every step 
 4. Create one file per step. Never name or number one by hand:
 
    ```bash
-   node skills/safe-migration/scripts/new-migration.ts add_issues_due_on
+   node skills/safe-migration/scripts/new-migration.ts add_issues_due_on tenants/issue-tracker
    ```
 
-   The script writes `migrations/<UTC timestamp>_<name>.sql` with an empty `-- migrate:up` and `-- migrate:down` section, the format dbmate runs.
+   The script writes `<module>/migrations/<UTC timestamp>_<name>.sql` (the root `migrations/` when no module is given, which is for Core and packs only) with an empty `-- migrate:up` and `-- migrate:down` section, the format dbmate runs.
 5. Write both sections in plain SQL.
    - `down` undoes exactly what `up` did, in reverse order.
    - A contract's `down` can restore structure but not data. Say so in a comment at the top of the file, and do not ship it until the backfill is verified.
@@ -38,10 +38,10 @@ Old code and new code both run against the database during a deploy. Every step 
 
    ```bash
    pg_dump --schema-only "$SCRATCH_DATABASE_URL" > "$TMPDIR/before.sql"
-   dbmate --url "$SCRATCH_DATABASE_URL" --migrations-dir migrations --no-dump-schema up
-   dbmate --url "$SCRATCH_DATABASE_URL" --migrations-dir migrations --no-dump-schema rollback
+   dbmate --url "$SCRATCH_DATABASE_URL" --migrations-dir <module>/migrations --no-dump-schema up
+   dbmate --url "$SCRATCH_DATABASE_URL" --migrations-dir <module>/migrations --no-dump-schema rollback
    pg_dump --schema-only "$SCRATCH_DATABASE_URL" | diff "$TMPDIR/before.sql" -
-   dbmate --url "$SCRATCH_DATABASE_URL" --migrations-dir migrations --no-dump-schema up
+   dbmate --url "$SCRATCH_DATABASE_URL" --migrations-dir <module>/migrations --no-dump-schema up
    ```
 
    `rollback` undoes one migration, so run it once per new file. The dry run passes when the diff shows nothing but dbmate's own `schema_migrations` table, the second `up` succeeds, and row counts match before and after. Never point it at a live database.

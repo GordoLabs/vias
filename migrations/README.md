@@ -1,11 +1,9 @@
 # migrations
 
-Plain SQL migration files, shared by every language and run by [dbmate](https://github.com/amacneil/dbmate). Each file has a `-- migrate:up` and a `-- migrate:down` section and is named `<UTC timestamp>_<module>_<what>.sql`.
+Plain SQL migration files for Core and the shared packs, run by [dbmate](https://github.com/amacneil/dbmate). Each file has a `-- migrate:up` and a `-- migrate:down` section and is named `<UTC timestamp>_<module>_<what>.sql`. There are none yet.
+
+An app keeps its own stream in its own repository's `migrations/` directory, in the same format (ADR-0005). Its deploy runs the Core and pack migrations it depends on, then its own.
 
 Each module keeps its tables in its own Postgres schema, named after the module (`issue_tracker`).
 
-| File                                      | What it does                                                               |
-| ----------------------------------------- | -------------------------------------------------------------------------- |
-| `20261129000001_issue_tracker_schema.sql` | Issue tracker tables, the `issue_tracker_app` role, and row-level security |
-
-Migrations carry schema and reference data only. Development users and other fixtures live with the module that needs them (`tenants/issue-tracker/deploy/dev-seed/`).
+Migrations carry schema and reference data only. Development users and other fixtures live with the app that needs them (the issue tracker keeps its in `deploy/dev-seed/`).
