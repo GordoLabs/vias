@@ -11,3 +11,7 @@ pnpm check
 ```
 
 Requires Node 24.2 or later and pnpm 10.
+
+## License
+
+Source-available under the [Functional Source License, Version 1.1, ALv2 Future License](LICENSE.md) (ADR-0007). You may use, modify and redistribute it for any purpose except offering it as a competing product or service; each version becomes Apache 2.0 two years after it is published. To host it commercially, ask us for a license.
