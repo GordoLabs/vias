@@ -1,8 +1,8 @@
 ---
 name: compose-screen
-description: Build a new page or view from existing components and data hooks, with a Playwright golden test for the main user journey and a performance requirement. Use when a pack or tenant needs a new screen, or a new view on an existing one.
+description: Build a new page or view from existing components and data hooks, with a Playwright golden test for the main user journey and a performance requirement. Use when a pack or app needs a new screen, or a new view on an existing one.
 metadata:
-  tiers: pack, tenant
+  tiers: pack, app
   priority: P0
 ---
 
@@ -12,7 +12,7 @@ A screen arranges components that exist and reads data through hooks that exist.
 
 ## Steps
 
-1. Run `place-change`. A screen most businesses in the industry want belongs in the pack. A screen for one business belongs in the tenant.
+1. Run `place-change`. A screen most businesses in the industry want belongs in the pack. A screen for one app's users belongs in the app. A screen only one organization wants belongs in its fork, as new files of its own (`place-change`, the fork layers).
 2. Write down the main user journey in one sentence: the persona, where they start, what they do, what they see at the end. If no persona fits, run `write-persona`.
 3. List the pieces the screen needs and find each one:
    - **Components:** the "Extension points" section of `core/ui-kit/AGENTS.md` and of the packs the module depends on. The component catalog (the MCP server, and Storybook) is not built yet, so read those files by hand.
@@ -22,7 +22,7 @@ A screen arranges components that exist and reads data through hooks that exist.
 4. Write two requirements with `write-spec`, both starting `proposed`:
 
    ```bash
-   node skills/write-spec/scripts/next-id.ts tenants/issue-tracker 2
+   node skills/write-spec/scripts/next-id.ts . 2
    ```
 
    - a `behavior` requirement for the journey;
@@ -33,9 +33,9 @@ A screen arranges components that exist and reads data through hooks that exist.
    - components imported from the public surface of ui-kit and the packs, laid out with Tailwind and design tokens only;
    - the loading, empty and error states, each using an existing component.
 
-   `core/ui-kit` and the packs are placeholders. A tenant that needs a piece that does not exist yet may stand in for it only as `place-change` step 6 allows: under the tenant's `internal/`, listed in its `AGENTS.md`, recorded with `write-adr`.
+   `core/ui-kit` and the packs are placeholders. An app that needs a piece that does not exist yet may stand in for it only as `place-change` step 6 allows: under the app's `internal/`, listed in its `AGENTS.md`, recorded with `write-adr`.
 6. Add a Playwright golden test for the main journey under the module's `tests/golden/`, with the behavior requirement's ID in its title: `test("[ISSUES-R019] a triager opens the board and sees unassigned issues first", ...)`. It walks the journey from step 2 through the page as the persona would, using roles and labels and not CSS selectors.
-7. Make the test report. Playwright is not installed in this repository; adding it is part of the first screen's change. Configure its JUnit reporter to write into `.reports/junit/`. Root `pnpm test` runs only the check CLI's tests today, so add the Playwright run to it in this change. When the test passes, set the behavior requirement to `active`.
+7. Make the test report. Playwright is not installed in this repository; adding it is part of the first screen's change. Configure its JUnit reporter to write into `.reports/junit/`. Add the Playwright run to the app's test command in this change (in the platform, `pnpm test` runs only the check CLI's tests, so add it there). When the test passes, set the behavior requirement to `active`.
 8. Run `update-context`: add the route to the module's `AGENTS.md`, and remove "placeholder" from its status.
 9. Finish with `run-checks`.
 
@@ -48,4 +48,4 @@ A screen arranges components that exist and reads data through hooks that exist.
 - Build a reusable component, an API route or a database query inside a screen.
 - Fetch data outside a TanStack Query hook, or call an operation that is in no contract.
 - Leave a screen with no performance requirement, or mark that requirement `active` with no passing performance test.
-- Import another tenant, a higher tier, or another module's `internal/`.
+- Import another app, a higher tier, or another module's `internal/`.

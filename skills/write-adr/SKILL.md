@@ -2,7 +2,7 @@
 name: write-adr
 description: Write a short decision record (context, decision, alternatives, consequences), add it to the index and link it from the affected module. Use for any non-obvious decision, and always when a choice departs from a default, from the design documents or from an earlier record.
 metadata:
-  tiers: core, pack, tenant, tool
+  tiers: core, pack, app, tool
   priority: P0
 ---
 
@@ -11,7 +11,7 @@ metadata:
 ## When a record is required
 
 - The change uses a different tool, library or pattern from the one the design or the language template prescribes.
-- A tenant stands in for a Core or pack module that does not exist yet.
+- An app stands in for a Core or pack module that does not exist yet.
 - A component is ejected or copied instead of extended.
 - A rule in an `AGENTS.md` is added, relaxed or removed.
 - A reviewer would reasonably ask "why not the obvious way?".

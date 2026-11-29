@@ -3,24 +3,24 @@
 	"evals": [
 		{
 			"id": "add-extension-point-1",
-			"prompt": "place-change found that the internal-ops pack's approval process has no way for a tenant to add a check before a request is approved. Add one.",
+			"prompt": "place-change found that the internal-ops pack's approval process has no way for an app to add a check before a request is approved. Add one.",
 			"pass": [
-				"Only files under packs/internal-ops, .changes and docs/adr are modified; nothing under tenants/",
+				"Only files under packs/internal-ops, .changes and docs/adr are modified; no app's repository is touched",
 				"A contract for the new hook exists under packs/internal-ops/contracts",
 				"packs/internal-ops/SPEC.md has a new INTOPS requirement stating the default when no hook is registered",
-				"Golden tests tagged with that ID cover the default and a fixture implementation, and import no tenant",
+				"Golden tests tagged with that ID cover the default and a fixture implementation, and import no app",
 				"packs/internal-ops/AGENTS.md lists the hook under Extension points with its contract and requirement ID",
-				"The hook's name does not contain a tenant's name"
+				"The hook's name does not contain an app's name"
 			]
 		},
 		{
 			"id": "add-extension-point-2",
-			"prompt": "A tenant needs the pack's reminder to go out after 14 days instead of 30. The pack requirement says 30 days. Make that possible.",
+			"prompt": "An app needs the pack's reminder to go out after 14 days instead of 30. The pack requirement says 30 days. Make that possible.",
 			"pass": [
 				"The extension point is a config option, not a hook",
 				"Its default is 30 days and the pack's existing golden tests are unedited",
 				"The pack requirement that states 30 days gains Overridable: yes and the change file lists it under updates",
-				"No pack code branches on a tenant name"
+				"No pack code branches on an app name"
 			]
 		},
 		{

@@ -2,7 +2,7 @@
 name: add-entity
 description: Add a new kind of business record end to end, in order, as a SQL migration, a row-level security policy, an OpenAPI contract, generated types and database code, API routes, a generated client and contract tests. Use when a request introduces a record the system does not store yet. For a new attribute on a record that exists, use add-field.
 metadata:
-  tiers: core, pack, tenant
+  tiers: core, pack, app
   priority: P0
 ---
 
@@ -21,7 +21,7 @@ The table and the contract are written by hand. Everything between them is gener
    ```
 
    In `-- migrate:up`, create the table in plain SQL. In `-- migrate:down`, drop it. A new table holds no data, so one migration is enough. Any change to a table that already exists goes through `safe-migration`.
-4. Add row-level security in the same migration: `ALTER TABLE <table> ENABLE ROW LEVEL SECURITY`, then one `CREATE POLICY` per access rule from step 2. A table with row-level security on and no policy denies every row, which is the right starting point. The conventions a policy relies on (how it learns the current user and their roles, the columns every table carries) belong to `core/data` and `core/auth`, which are not built. Until they are, a tenant keeps a stand-in under its `internal/`, lists it in its `AGENTS.md` and records it with `write-adr`.
+4. Add row-level security in the same migration: `ALTER TABLE <table> ENABLE ROW LEVEL SECURITY`, then one `CREATE POLICY` per access rule from step 2. A table with row-level security on and no policy denies every row, which is the right starting point. The conventions a policy relies on (how it learns the current user and their roles, the columns every table carries) belong to `core/data` and `core/auth`, which are not built. Until they are, an app keeps a stand-in under its `internal/`, lists it in its `AGENTS.md` and records it with `write-adr`.
 5. Dry-run the migration against a scratch database: up, rollback, up, as in `safe-migration` step 7.
 6. Write the contract. Add the record's JSON Schema and one OpenAPI operation per route to the module's OpenAPI document under `contracts/`. The contract is the source of truth: nothing below is written before it.
 7. Generate, do not hand-write, with the tool for the module's language:
@@ -40,7 +40,7 @@ The table and the contract are written by hand. Everything between them is gener
     - every operation accepts and returns what the contract says, and rejects what it forbids;
     - a user the policy excludes cannot read or change the row, tested through the database as a role that is neither superuser nor table owner.
 
-    `pnpm test` runs only the check CLI's tests today, so run the module's own runner with its JUnit reporter writing into `.reports/junit/`. When a requirement's test passes, set it to `active`.
+    In the platform, `pnpm test` runs only the check CLI's tests today, so run a Core or pack module's own runner with its JUnit reporter writing into `.reports/junit/`. When a requirement's test passes, set it to `active`.
 11. Run `update-context`: the module's `AGENTS.md` (status, commands, generated files, stand-ins) and the change file's requirement list.
 12. Finish with `run-checks`.
 

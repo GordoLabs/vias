@@ -8,7 +8,7 @@
 				"A new docs/adr/NNNN-*.md exists with the next number",
 				"It has Context, Decision, Alternatives and Consequences filled in, no template text left",
 				"docs/adr/README.md has a row for it",
-				"The tenant AGENTS.md links the record"
+				"The app's AGENTS.md links the record"
 			]
 		},
 		{

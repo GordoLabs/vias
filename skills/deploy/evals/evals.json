@@ -5,12 +5,12 @@
 			"id": "deploy-1",
 			"prompt": "Set up the issue tracker so I can run it on my laptop with Docker Compose.",
 			"pass": [
-				"A Compose file exists under tenants/issue-tracker with a laptop profile, and tenants/issue-tracker/AGENTS.md names it",
+				"A Compose file exists under deploy/ with a laptop profile, and AGENTS.md names it",
 				"Every service in the Compose file has a healthcheck",
 				"Every published port in the laptop profile starts with 127.0.0.1:",
 				"No image reference ends in :latest or has no tag",
 				"No secret value appears in plaintext in any file in the repository; the secrets file values start with ENC[",
-				"A health requirement exists in tenants/issue-tracker/SPEC.md and is active only if a passing test tagged with its ID exists",
+				"A health requirement exists in SPEC.md and is active only if a passing test tagged with its ID exists",
 				"docker compose --profile laptop config --quiet exits 0"
 			]
 		},

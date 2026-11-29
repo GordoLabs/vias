@@ -5,9 +5,9 @@
 			"id": "compose-screen-1",
 			"prompt": "Add a screen to the issue tracker where a triager sees every unassigned issue.",
 			"pass": [
-				"Every new source file is under tenants/issue-tracker",
-				"tenants/issue-tracker/SPEC.md gains one behavior requirement and one performance requirement with a Budget line",
-				"A Playwright test under tenants/issue-tracker/tests/golden carries the behavior requirement's ID in its title",
+				"Every new source file is in the issue tracker's repository, and nothing under .platform/ is modified",
+				"SPEC.md gains one behavior requirement and one performance requirement with a Budget line",
+				"A Playwright test under tests/golden carries the behavior requirement's ID in its title",
 				"The performance requirement is proposed unless a passing performance test was added",
 				"Exactly one new change file declares adds with both IDs"
 			]
@@ -16,9 +16,9 @@
 			"id": "compose-screen-2",
 			"prompt": "Add an issue detail page to the issue tracker. It needs a comment thread component that does not exist anywhere.",
 			"pass": [
-				"The skill reports that the comment thread is a separate add-component change, or builds it as a recorded stand-in under tenants/issue-tracker/internal/",
+				"The skill reports that the comment thread is a separate add-component change, or builds it as a recorded stand-in under internal/",
 				"No file under core/ or packs/ is modified by the screen change",
-				"If a stand-in was built, tenants/issue-tracker/AGENTS.md lists it and a new record exists in docs/adr"
+				"If a stand-in was built, AGENTS.md lists it and a new record exists in docs/adr"
 			]
 		},
 		{

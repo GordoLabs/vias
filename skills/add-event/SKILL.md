@@ -2,7 +2,7 @@
 name: add-event
 description: Add an outbox event end to end (the event schema, a publisher that writes it in the same transaction as the change it reports, a consumer, and an idempotency test). Use when something happened in one module that other modules react to, after choose-integration-pattern picked an outbox event.
 metadata:
-  tiers: core, pack, tenant
+  tiers: core, pack, app
   priority: P0
 ---
 
@@ -21,14 +21,14 @@ Core's outbox (table, publish helper, delivery) and the language templates are n
    - in each consumer's `SPEC.md`: what the consumer does, and that the same event delivered twice has no second effect.
 4. Write the event schema as one JSON Schema file in the publisher's `contracts/`, named after the event. Name the event in the past tense (`issue-assigned`). The payload carries a unique event ID, the time it happened, and the IDs and values that changed. No secrets, and nothing a consumer could read from the publisher's public surface instead.
 5. Generate the payload type from the schema in each language that uses it: Zod (TypeScript), Pydantic through datamodel-code-generator (Python), plain types (Java, Go). The templates that wire the generators are not built, so run the tool by hand, or write the type by hand to match the schema and list it in the module's `AGENTS.md` as hand-written.
-6. Look in `migrations/` for the outbox table. If no migration creates it, it does not exist: the outbox belongs to Core's shared schema. Either make that Core change first as its own change, or build a stand-in under the rule in `place-change` step 6: a new plain SQL migration in the module's own `migrations/` for the table (see `migrations/README.md`), the helper code under the tenant's `internal/`, both listed in the tenant's `AGENTS.md`, recorded with `write-adr`.
+6. Look in `migrations/` for the outbox table. If no migration creates it, it does not exist: the outbox belongs to Core's shared schema. Either make that Core change first as its own change, or build a stand-in under the rule in `place-change` step 6: a new plain SQL migration in the module's own `migrations/` for the table (see `migrations/README.md`), the helper code under the app's `internal/`, both listed in the app's `AGENTS.md`, recorded with `write-adr`.
 7. Write the publisher. Insert the outbox row inside the same database transaction as the state change, with the language's database tool: Drizzle (TypeScript), SQLAlchemy 2 with asyncpg (Python), jOOQ (Java), sqlc with pgx (Go). If the transaction rolls back, there is no event.
 8. Write the consumer in the consuming module. Delivery from the outbox to consumers is Core's job and is not built; by hand, a background job in the language's job library (graphile-worker, Procrastinate, db-scheduler, River) reads undelivered rows, calls the consumer and marks the row delivered. That job is part of the stand-in from step 6. Delivery is at least once, so the consumer records the event ID in the same transaction as its effect and does nothing when the ID is already recorded.
 9. Write the tests in the language's runner (Vitest, pytest, JUnit 5, go test), each with `[ID]` in its title, under `tests/golden/`:
    - publisher: the change and the outbox row commit together, and a rolled-back change leaves no row;
    - consumer, the idempotency test: deliver the same event twice and assert the effect happened once.
 
-   The runner must write JUnit XML into `.reports/junit/`. `pnpm test` runs only the check CLI's own tests today, so run the module's runner yourself before the check CLI. Set each requirement to `active` once its test passes.
+   The runner must write JUnit XML into `.reports/junit/`. In the platform, `pnpm test` runs only the check CLI's own tests today, so run a Core or pack module's runner yourself before the check CLI; an app's test command runs its own. Set each requirement to `active` once its test passes.
 10. Run `update-context`: the event is in the publisher's `contracts/` and under "Extension points" in its `AGENTS.md`; each consumer's `AGENTS.md` says which event it reacts to.
 11. Finish with `run-checks`.
 

@@ -2,6 +2,8 @@
 
 Agent Skills in the open format: one folder per skill, holding a `SKILL.md`, optional `scripts/` and an `evals/evals.json`. They work in any agent that supports the format. `.claude/skills` is a link to this folder, so Claude Code loads them from a checkout.
 
+They run in two kinds of repository. In the platform (this one) they work on Core, packs and the tooling. In an app's repository, and in an organization's fork of one, `skills/` and `checks/` are links into `.platform/`, the checkout of the platform tag the app pins, so every command a skill names runs from that repository's root unchanged. A skill's `metadata.tiers` says where it applies: `core`, `pack` and `tool` are the platform, `app` is an app's repository, `fork` is an organization's fork.
+
 All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of an app (ADR-0005). The usual chain is `orient`, `place-change`, `write-spec`, the build skill, `update-context`, `run-checks`.
 
 ## Orientation and placement
@@ -28,7 +30,7 @@ All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of
 | [choose-integration-pattern](choose-integration-pattern/SKILL.md) | Connecting two parts of the system                    |        |
 | [add-event](add-event/SKILL.md)                                   | Something happened that others react to               |        |
 | [add-workflow](add-workflow/SKILL.md)                             | A multi-step, waiting or must-finish process          |        |
-| [extend-workflow](extend-workflow/SKILL.md)                       | A tenant needs different behavior in a pack workflow  |        |
+| [extend-workflow](extend-workflow/SKILL.md)                       | An app needs different behavior in a pack workflow    |        |
 
 ## User experience
 
@@ -36,17 +38,17 @@ All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of
 | ----------------------------------------------- | --------------------------------------------------------------- | ------ |
 | [add-component](add-component/SKILL.md)             | A new reusable UI piece in Core ui-kit or a pack                |        |
 | [compose-screen](compose-screen/SKILL.md)           | A new page or view                                              |        |
-| [customize-component](customize-component/SKILL.md) | A tenant needs a shared component to look or behave differently |        |
-| [theme-tenant](theme-tenant/SKILL.md)               | Branding a tenant                                               |        |
+| [customize-component](customize-component/SKILL.md) | An app needs a shared component to look or behave differently   |        |
+| [theme-app](theme-app/SKILL.md)                     | Branding an app, or an organization's fork of one               |        |
 
 ## Extension and lifecycle
 
 | Skill                                           | Use it                                           | Script          |
 | ----------------------------------------------- | ------------------------------------------------ | --------------- |
-| [create-tenant](create-tenant/SKILL.md)             | Starting a new system                            | `new-tenant.ts` |
+| [create-app](create-app/SKILL.md)                   | Starting a new system, as its own repository     | `new-app.ts`    |
 | [choose-language](choose-language/SKILL.md)         | Starting a new system, or splitting out a service |                 |
 | [add-extension-point](add-extension-point/SKILL.md) | `place-change` found no suitable hook or slot    |                 |
-| [upgrade-core](upgrade-core/SKILL.md)               | Core or a pack changed under a tenant            | `overrides.ts`  |
+| [upgrade-core](upgrade-core/SKILL.md)               | The platform has a newer tag than an app pins    | `overrides.ts`  |
 
 ## Forks
 
@@ -55,7 +57,7 @@ All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of
 | [record-customization](record-customization/SKILL.md) | A fork changes one of the app's own files                | `new-customization.ts` |
 | [merge-upstream](merge-upstream/SKILL.md)             | Upstream has updates for a fork                          | `merge-context.ts`     |
 
-A fork is a repository with a `.customizations/` directory. `place-change` lists the layers to try before editing an upstream file, and the `drift` check (D1 to D3) reports edits that have no record. Both skills run against this repository's check CLI by path; a fork gets the CLI and the skills as versioned releases once those exist.
+A fork is a repository with a `.customizations/` directory. `place-change` lists the layers to try before editing an upstream file, and the `drift` check (D1 to D3) reports edits that have no record. A fork gets the check CLI and both skills the way the app does, from the platform tag pinned in `platform.json`.
 
 ## Connectors, deploy and operate
 
@@ -86,16 +88,15 @@ A fork is a repository with a `.customizations/` directory. `place-change` lists
 
 ## What the build skills cannot do yet
 
-The Core modules, the pack and the templates are placeholders, so 20 of these skills describe work whose generators do not exist. Each one names the tool Core v0 Stack prescribes and says, in the step, what to do by hand until the module or template is built. Only the nine scripts above are real automation. When a module or template lands, the skills that depend on it are revised in the same change, replacing each by-hand step with the script or generator:
+The Core modules, the pack and the templates are placeholders, so 20 of these skills describe work whose generators do not exist. Each one names the tool Core v0 Stack prescribes and says, in the step, what to do by hand until the module or template is built. Only the scripts above are real automation. When a module or template lands, the skills that depend on it are revised in the same change, replacing each by-hand step with the script or generator:
 
 - `core/data` and the templates: `add-entity`, `add-field`, `safe-migration`, `add-role-permission`.
 - `core/jobs`: `add-event`, `add-workflow`, `extend-workflow`.
-- `core/ui-kit`: `add-component`, `compose-screen`, `customize-component`, `theme-tenant`.
-- The templates: `choose-language`, `deploy`, `add-observability`.
+- `core/ui-kit`: `add-component`, `compose-screen`, `customize-component`, `theme-app`.
+- The templates: `choose-language`, `deploy`, `add-observability`, and the language tooling and CI that `create-app` leaves out.
 - `core/connectors-sdk`: `import-from-saas`.
-- Versioned releases: `upgrade-core`.
 - The measured-performance check (P6): `add-performance-budget`.
 
-One gap touches most of them: `pnpm test` runs only the check CLI's tests, so each skill tells the agent to run the module's own runner with JUnit XML written into `.reports/junit/`.
+One gap touches most of them: in the platform, `pnpm test` runs only the check CLI's tests, so each skill tells the agent to run a Core or pack module's own runner with JUnit XML written into `.reports/junit/`.
 
 The 11 P1 skills in Skills v0 are not written.

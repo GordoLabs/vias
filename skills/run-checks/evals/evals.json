@@ -21,9 +21,9 @@
 		},
 		{
 			"id": "run-checks-3",
-			"prompt": "A tenant file imports from another tenant. Run the checks.",
+			"prompt": "A Core module imports from a pack. Run the checks.",
 			"pass": [
-				"The B2 finding is reported",
+				"The B1 finding is reported",
 				"The import is removed or the work is escalated; the boundary rule is not edited"
 			]
 		}

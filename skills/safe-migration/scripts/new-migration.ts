@@ -1,7 +1,7 @@
 // Creates an empty, timestamped SQL migration with the up and down sections dbmate reads.
 // Usage, from the repository root: node skills/safe-migration/scripts/new-migration.ts <name> [module-dir]
-// With a module directory (tenants/issue-tracker) the file goes in that module's own migrations/;
-// without one it goes in the root migrations/, which holds Core and pack migrations.
+// The file goes in the root migrations/: an app's own stream in an app's repository, Core and pack
+// migrations in the platform. A module directory (packs/internal-ops) puts it in that module's migrations/.
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 

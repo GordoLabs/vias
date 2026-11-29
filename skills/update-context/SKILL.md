@@ -2,7 +2,7 @@
 name: update-context
 description: Bring a module's SPEC.md, AGENTS.md and contracts back in line with its code after a change. Use after any change to a module's behavior, rules, extension points or public surface, before run-checks.
 metadata:
-  tiers: core, pack, tenant, tool
+  tiers: core, pack, app, tool
   priority: P0
 ---
 

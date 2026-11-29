@@ -2,7 +2,7 @@
 name: safe-migration
 description: Change a schema that holds live data without downtime or loss, using the expand/contract pattern, a batched backfill and reversible plain SQL migrations that are dry-run before they ship. Use for any change to an existing table, column, constraint, index or policy, and whenever add-field or add-role-permission touches a table that already has rows.
 metadata:
-  tiers: core, pack, tenant
+  tiers: core, pack, app
   priority: P0
 ---
 
@@ -12,7 +12,7 @@ Old code and new code both run against the database during a deploy. Every step 
 
 ## Steps
 
-1. Run `place-change` first. The migration ships with the change that needs it and belongs to the module that owns the table. A tenant never alters a Core or pack table: it uses the extension table or columns that module declares (`add-field`).
+1. Run `place-change` first. The migration ships with the change that needs it and belongs to the module that owns the table. An app never alters a Core or pack table: it uses the extension table or columns that module declares (`add-field`).
 2. If the change alters what the module must do, write the requirement with `write-spec`. A schema change that keeps behavior the same declares `--impact none` in its change file.
 3. Sort the change:
    - **Additive** (new table, new nullable or defaulted column, new index): one expand migration.
@@ -24,10 +24,10 @@ Old code and new code both run against the database during a deploy. Every step 
 4. Create one file per step. Never name or number one by hand:
 
    ```bash
-   node skills/safe-migration/scripts/new-migration.ts add_issues_due_on tenants/issue-tracker
+   node skills/safe-migration/scripts/new-migration.ts add_issues_due_on
    ```
 
-   The script writes `<module>/migrations/<UTC timestamp>_<name>.sql` (the root `migrations/` when no module is given, which is for Core and packs only) with an empty `-- migrate:up` and `-- migrate:down` section, the format dbmate runs.
+   The script writes `migrations/<UTC timestamp>_<name>.sql` at the repository root (the app's own stream in an app's repository, the Core and pack stream in the platform; a module directory as a second argument writes into `<module>/migrations/` instead) with an empty `-- migrate:up` and `-- migrate:down` section, the format dbmate runs.
 5. Write both sections in plain SQL.
    - `down` undoes exactly what `up` did, in reverse order.
    - A contract's `down` can restore structure but not data. Say so in a comment at the top of the file, and do not ship it until the backfill is verified.

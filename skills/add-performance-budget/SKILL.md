@@ -2,7 +2,7 @@
 name: add-performance-budget
 description: Write a performance requirement (metric, threshold, conditions) in a module's SPEC.md, add the performance test that proves it, and wire the same budget as a production alert. Use for a new API operation or screen, and for any module that has no budget yet.
 metadata:
-  tiers: core, pack, tenant, tool
+  tiers: core, pack, app, tool
   priority: P0
 ---
 
@@ -42,7 +42,7 @@ One budget, stated once in `SPEC.md`, proven by a test in the pipeline and watch
 6. Write the performance test under the module's `tests/golden/`, with `[ID]` in its title. No load-test tool is chosen and no shared harness exists, so write it in the language's own runner (Vitest, pytest, JUnit 5, go test), or Playwright for a screen. A different tool is a decision for a person, recorded with `write-adr`. The test must:
    - set up the conditions the budget states. There is no shared reference dataset yet, so the test seeds its own data at the stated size;
    - measure the stated metric and fail when it misses the threshold, with the measured value and the budget in the failure message (see `[CHECKS-R016]` in `checks/tests/golden/cli.test.ts`);
-   - write JUnit XML into `.reports/junit/`. `pnpm test` runs only `checks/tests` today, so run any other module's runner yourself before `proof` and put the command in that module's `AGENTS.md`.
+   - write JUnit XML into `.reports/junit/`. In the platform, `pnpm test` runs only `checks/tests` today, so run any other module's runner yourself before `proof` and put the command in that module's `AGENTS.md`.
 7. Set the requirement to `active` in the same change as the passing test.
 8. Wire the alert: one rule in Grafana on the same metric and threshold as the budget, over production traffic, with the requirement ID in the rule's name. The metric comes from OpenTelemetry, so run `add-observability` first if the module does not emit it. A breach opens a ticket; it never blocks a merge. Until a deployed Grafana exists the rule file cannot be loaded or tested: write it, and say so in your report.
 9. A budget looser than one the module already has, or than a Core default once those exist, needs a record: `write-adr`, then `**Why:** ADR-NNNN` on the requirement.
