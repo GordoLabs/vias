@@ -6,6 +6,7 @@ Start with [AGENTS.md](AGENTS.md) for the layout and rules, and [checks/AGENTS.m
 
 ```bash
 pnpm install
+pnpm db:up     # Postgres for the tenant tests; needs Docker
 pnpm test
 pnpm check
 ```

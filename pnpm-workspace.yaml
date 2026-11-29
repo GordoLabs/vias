@@ -6,3 +6,8 @@ packages:
   - packs/*
   - tenants/*
   - templates/typescript
+
+# openapi-typescript 7 prints types with the TypeScript 5 compiler API, which
+# TypeScript 7 no longer ships. Only that tool gets the older compiler.
+overrides:
+  "openapi-typescript>typescript": 5.9.3

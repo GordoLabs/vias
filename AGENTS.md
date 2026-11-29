@@ -38,7 +38,7 @@ The formats for requirements, test tags, change files and personas are in `check
 pnpm install    # once: TypeScript and Biome
 pnpm lint       # format and lint
 pnpm typecheck
-pnpm db:up      # once per session: Postgres for the issue tracker's tests (needs Docker)
+pnpm db:up      # once per session: a throwaway Postgres for the issue tracker's tests (needs Docker)
 pnpm test       # writes JUnit reports to .reports/junit
 pnpm check      # spec, boundaries, proof, changes
 ```

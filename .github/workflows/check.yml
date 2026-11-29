@@ -21,7 +21,7 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 54329:5432
         options: >-
@@ -45,6 +45,8 @@ jobs:
         run: pnpm typecheck
       - name: Spec format and tier boundaries
         run: node checks/src/cli.ts spec boundaries
+      - name: The screen builds
+        run: pnpm build
       - name: Tests
         run: pnpm test
       - name: Every requirement is proven

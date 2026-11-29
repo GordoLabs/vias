@@ -1,40 +1,40 @@
 # ADR-0004: The issue tracker slice in TypeScript
 
-**Status:** proposed (2026-11-29). The departures from Core v0 Stack listed under Decision await Scott's call: conform, or accept this record.
+**Status:** accepted (2026-11-29)
 
 ## Context
 
-The issue tracker is the first system built on the stack, and the first slice has to exist end to end in one language before any of it is generalized: migration, row-level security, contract, API, a screen, golden tests, a performance budget, telemetry and a deploy. The Core modules it would normally stand on (`auth`, `data`, `ui-kit`) and the service templates are still placeholders. The tenant spec also rules out roles, permissions and any grouping of issues.
+The issue tracker is the first system built on the stack, and the first slice has to exist end to end in one language before any of it is generalized: migration, row-level security, contract, API, a screen, golden tests, a performance budget, telemetry and a deploy. Core v0 Stack prescribes the tools (Hono, Drizzle, types generated from the contract, React with the UI kit, Vitest, SOPS), but the Core modules the slice would stand on (`auth`, `data`, `ui-kit`) and the TypeScript template are still placeholders. The tenant spec also rules out roles, permissions and any grouping of issues.
 
 ## Decision
 
-- **TypeScript is the one language** for this slice: it is the language of the check CLI, so the repository needs no second toolchain yet.
-- **Node runs the `.ts` sources directly, with no build step**, as the check CLI does, so the code stays within erasable syntax.
-- **Departures from Core v0 Stack.** The slice was built before the TypeScript template exists, with the fewest moving parts:
-  - `node:http` with a small route table, where the stack prescribes Hono;
-  - SQL through the `pg` driver, where it prescribes Drizzle;
-  - hand-written request validation and response types, where it prescribes types generated from `contracts/openapi.yaml` (the tests validate every response against the contract instead);
-  - a screen in plain HTML and ES modules, where it prescribes React and the UI kit;
-  - development default passwords in `deploy/compose.yaml`, overridable from the environment, where it prescribes SOPS. The Compose file is a development deploy only.
-- **The tenant carries what Core will own.** Row-level security conventions, identity and telemetry setup live under `tenants/issue-tracker/src/internal/` until a second consumer shows what is actually shared. Nothing was added to `core/`.
-- **Identity is the `X-User-Id` header.** The spec leaves identity to the implementation and puts sign-in out of scope. The header names a seeded user and is not verified; it is a stand-in for `core/auth`, not a security boundary against a hostile caller.
-- **Row-level security enforces "a known current user", not tenancy or ownership.** The spec says every user sees and may change every issue, so there is no row to hide from one user and show another, and adding an owner or organization column would model a grouping the spec excludes. The API connects as `issue_tracker_app`, a role that owns nothing, and sets `app.current_user_id` per transaction. Policies make issues invisible and unwritable without a known user, and pin the reporter of a new issue to the current user. Column grants, not policies, make title, description, impact, reporter and creation time immutable and deletion impossible. User names are readable without identity, so a client can offer the list of users to act as.
-- **Issue numbers come from a counter row, not a sequence.** A sequence leaves a gap when an insert rolls back, and the spec wants numbers sequential with none consumed by a rejected request. The cost is that creations serialize on one row.
-- **The contract is checked on every test call.** The golden tests' HTTP client validates each response against `contracts/openapi.yaml`, so the contract cannot drift from the API without a test failing.
-- **The screen is plain HTML and ES modules served by the API.** Rendering is a pure function (`web/view.js`) that the golden tests import, which is how "shown as not set" requirements are proven without a browser. It moves to `core/ui-kit` components when those exist.
-- **Telemetry is OpenTelemetry, instrumented by hand.** One server span per request, one span per database transaction, a request-duration histogram, and JSON logs carrying the trace id. Auto-instrumentation needs a loader hook that does not fit running TypeScript sources directly. Export is OTLP/HTTP, enabled by `OTEL_EXPORTER_OTLP_ENDPOINT`.
+- **TypeScript is the one language**, on the prescribed stack: Hono for the API, Drizzle for queries, `openapi-typescript` for types generated from `contracts/openapi.yaml`, React (built with Vite) for the screen, Vitest for the tests, SOPS with age for deploy secrets.
+- **The tenant stands in for what Core will own.** Each stand-in lives under `src/internal/`, in `web/` or in the tenant's migration, and is listed in the tenant's `AGENTS.md` with the module that replaces it. Nothing was added to `core/`.
+  - *Identity is the `X-User-Id` header.* The spec leaves identity to the implementation and puts sign-in out of scope. The header names a user and is not verified; it stands in for `core/auth` and is not a security boundary against a hostile caller.
+  - *Row-level security enforces "a known current user", not tenancy or ownership.* The spec says every user sees and may change every issue, so there is no row to hide from one user and show another, and an owner or organization column would model a grouping the spec excludes. The API connects as `issue_tracker_app`, a role that owns nothing, and sets `app.current_user_id` per transaction. Policies make issues invisible and unwritable without a known user and pin the reporter of a new issue to the current user. Column grants make title, description, impact, reporter and creation time immutable and deletion impossible. This stands in for the conventions of `core/data`.
+  - *The screen's components are local.* They stand in for `core/ui-kit`.
+  - *Telemetry is OpenTelemetry, set up by hand* in one Hono middleware: a server span per request, a span per transaction, a request-duration histogram, JSON logs carrying the trace id. This stands in for the template's bootstrap.
+- **Departures that remain, each deliberate:**
+  - *Migrations are plain SQL run by dbmate, not Drizzle Kit.* The repository shares one migration stream across languages. `src/internal/schema.ts` describes the tables to Drizzle and must be changed with the migration.
+  - *The API has no build step.* Node runs its `.ts` sources directly, as the check CLI does, so the code stays within erasable syntax. Only the screen is built.
+  - *Request validation is written by hand.* The generated file supplies the types and the allowed enum values; the messages the spec requires ("naming the title field", "listing the allowed values") are ours. The tests validate every response against the contract.
+  - *`openapi-typescript` runs on TypeScript 5* through a scoped override in `pnpm-workspace.yaml`, because it needs a compiler API that TypeScript 7 does not ship.
+- **Issue numbers come from a counter row, not a sequence**, because the spec wants numbers sequential with none consumed by a rejected request. Creating an issue is therefore a single statement inside its transaction: the counter stays locked until commit, and a second round trip there doubled the p95 of the whole API under load.
 - **Users are a development fixture, not a migration.** `deploy/dev-seed/users.sql` is applied by Compose and the test harness. With header identity a known user id is a credential, so fixed ids must not ship in the shared migration stream.
-- **Tests need a real Postgres.** `pnpm test` expects one on port 54329 (`pnpm db:up`, or the service in CI) and creates a throwaway database per test file from the migration files. Row-level security cannot be proven against a fake.
+- **Tests need a real Postgres**, because row-level security cannot be proven against a fake. `pnpm db:up` starts a passwordless, loopback-only, in-memory one that holds nothing but the tests' throwaway databases.
+- **Deploy secrets are encrypted in the repository.** `deploy/secrets.dev.enc.env` is encrypted to the age recipients in `.sops.yaml`; Compose has no default for any password.
 
 ## Alternatives
 
-- **Conform to Core v0 Stack now** (Hono, Drizzle, generated types, React, SOPS). It is where the slice must end up, but each piece would be chosen and wired here, in a tenant, before the template and Core modules that should own that wiring exist.
-- **Build `core/auth`, `core/data` and the template first.** That generalizes from zero consumers; the slice exists to show what they need.
-- **A sequence for issue numbers.** Simpler and concurrent, but it gaps on rollback.
-- **Seeding users in a migration.** Simplest for the demo, and it hands every deployment four working identities.
+- **The fewest moving parts** (`node:http`, SQL through `pg`, hand-written types, plain HTML and ES modules, default passwords). The slice was first built this way and reworked: it had to be replaced before a second slice could copy it.
+- **Build `core/auth`, `core/data`, `core/ui-kit` and the template first.** That generalizes from zero consumers; the slice exists to show what they need.
+- **Drizzle Kit migrations.** One tool fewer for TypeScript, and a second migration stream for every other language.
+- **A sequence for issue numbers.** Concurrent, but it gaps on rollback.
+- **Seeding users in a migration.** Simplest for a demo, and it hands every deployment four working identities.
 
 ## Consequences
 
-- `pnpm test` no longer runs with nothing but Node; it needs Docker or a Postgres. `node checks/src/cli.ts spec boundaries` still needs nothing.
-- When `core/auth` and `core/data` are built, the header and the tenant's own policies are the first things to replace, and R020 is the requirement that must keep passing.
+- `pnpm test` needs Docker or a Postgres; `node checks/src/cli.ts spec boundaries` still needs nothing. Running the stack needs `sops`, `age` and a key listed in `.sops.yaml`.
+- When `core/auth` and `core/data` are built, the header and the tenant's own policies are the first things to replace, and ISSUES-R020 is the requirement that must keep passing.
 - The TypeScript service template should be extracted from this tenant rather than written fresh.
+- Revisit the hand-written validation if a second tenant repeats it, and the TypeScript 5 override when `openapi-typescript` supports TypeScript 7.
