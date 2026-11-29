@@ -65,7 +65,7 @@ const git = (...args: string[]): string | undefined => {
 const tag = git("describe", "--tags", "--abbrev=0");
 if (!tag) refuse("the platform checkout has no release tag to pin");
 const repository =
-	git("remote", "get-url", "origin") ?? "git@github.com:GordoLabs/fias.git";
+	git("remote", "get-url", "origin") ?? "git@github.com:GordoLabs/vias.git";
 
 // A prefix is taken if a platform module's spec sets it or a retired ID used it.
 // Other apps' prefixes are not visible from here: step 1 of the skill covers them.

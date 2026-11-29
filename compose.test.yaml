@@ -3,7 +3,7 @@
 # It holds no data worth protecting (each test file creates and drops its own
 # database, on a RAM disk), so it has no password and listens on loopback
 # only.
-name: fias-test
+name: vias-test
 
 services:
   test-db:
