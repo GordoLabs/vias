@@ -1,0 +1,1 @@
+# Requirement IDs that were deleted from a SPEC.md. One per line. Never reuse or remove an entry.

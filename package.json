@@ -1,0 +1,22 @@
+{
+	"name": "fias",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@10.33.2",
+	"engines": {
+		"node": ">=24.2"
+	},
+	"scripts": {
+		"test": "mkdir -p .reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/checks.xml \"checks/tests/**/*.test.ts\"",
+		"check": "node checks/src/cli.ts all",
+		"check:static": "node checks/src/cli.ts spec boundaries",
+		"typecheck": "tsc -p checks",
+		"lint": "biome check .",
+		"format": "biome check --write ."
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.9",
+		"@types/node": "^24.19.4",
+		"typescript": "7.0.2"
+	}
+}

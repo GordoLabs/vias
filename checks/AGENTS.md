@@ -1,0 +1,104 @@
+# Checks
+
+**Purpose:** The safety net. A CLI that enforces placement and keeps every `SPEC.md` true, with no AI, so it gives the same answer whichever agent or person made the change. CI runs the same commands.
+
+## Run it
+
+```bash
+pnpm test                               # run the tests, write .reports/junit/*.xml
+node checks/src/cli.ts all              # every check
+node checks/src/cli.ts spec boundaries  # static checks only, nothing installed, no reports needed
+node checks/src/cli.ts all --format json
+```
+
+`changes` compares the working tree with where it branched from `origin/main` (or `--base <ref>`). `proof` reads JUnit XML under `.reports/junit` (or `--reports <dir>`), so run the tests first. Exit code 0 is a pass, 1 is at least one error, 2 is a usage mistake.
+
+## Rules enforced today
+
+| Rule | Command      | What it checks                                                                           |
+| ---- | ------------ | ---------------------------------------------------------------------------------------- |
+| S1   | `spec`       | Every module has a `SPEC.md` that parses                                                 |
+| S2   | `spec`       | Requirement IDs are unique, use the module prefix, and are not in `spec/retired-ids.txt` |
+| S3   | `spec`       | `Why` links point at records in `docs/adr`                                               |
+| P5   | `spec`       | A performance requirement has a budget that parses                                       |
+| U1   | `spec`       | Persona files parse and their IDs are unique                                             |
+| U2   | `spec`       | An active requirement names personas from its own tier or below                          |
+| P1   | `proof`      | Every active requirement has a tagged test that ran and passed                           |
+| P2   | `proof`      | Every requirement tag on a test points at a requirement                                  |
+| P3   | `proof`      | Every test under `tests/golden` carries a requirement tag                                |
+| C1   | `changes`    | The change adds exactly one valid change file                                            |
+| C2   | `changes`    | The change file's declaration matches the `SPEC.md` diff                                 |
+| B1   | `boundaries` | A lower tier never imports a higher one (core < pack < tenant)                           |
+| B2   | `boundaries` | Tenants never import each other                                                          |
+| B3   | `boundaries` | No module imports another module's `internal/` code                                      |
+
+Not built yet: P6 and P7 (proposed in `SPEC.md`), the warnings (S4, P4, U4, U5, C7), C3 to C6, C8, U3, the tier rules T1 to T3, waivers and the traceability table.
+
+## Formats
+
+A module is a directory under `core/`, `packs/` or `tenants/`, or one of `checks/`, `mcp/`, `builder/`.
+
+**Requirement**, in a module's `SPEC.md`. The file starts with front matter setting `prefix`; sections use `##`; every `###` is a requirement.
+
+```markdown
+### ISSUES-R012: An issue has at most one assignee
+
+**Persona:** TEAM-LEAD, TEAM-MEMBER
+**Outcome:** A team lead can see who is responsible for each issue.
+**Kind:** behavior
+**Status:** active
+**Why:** ADR-0007
+
+Assigning an issue to a second person replaces the first.
+```
+
+`Kind` is `behavior` or `performance`; a performance requirement adds `**Budget:** p95 response under 300 ms, 50 concurrent users` and needs no statement. `Status` is `active` (must be proven) or `proposed`. To retire a requirement, delete it and add its ID to `spec/retired-ids.txt`.
+
+**Test tag.** Put the ID in the test title: `test("[ISSUES-R012] assigning a second person replaces the first", ...)`. Every runner must write JUnit XML into `.reports/junit/`.
+
+**Change file**, one per change, any name, under `.changes/`:
+
+```markdown
+---
+
+spec-impact: updates
+requirements: [ISSUES-R012]
+ticket: TRACK-482
+---
+
+Reassigning now notifies the previous assignee.
+```
+
+`spec-impact` is `none`, `editorial`, `adds`, `updates` or `removes`, or a list such as `[adds, updates]`. `requirements` lists exactly the IDs added, edited or deleted.
+
+**Persona**, in `personas/<ID>.md` (core), or `personas/` inside a pack or tenant:
+
+```markdown
+---
+
+id: TEAM-LEAD
+name: Team lead
+confidence: assumed
+---
+
+**Who:** Runs a team of 3 to 15 people.
+**Wants:** To know who is doing what.
+```
+
+## Rules for changing this module
+
+- No runtime dependencies: Node standard library only (ADR-0001). Stay within erasable TypeScript syntax.
+- Every rule is deterministic. Nothing here may call a model or the network.
+- A new rule gets a requirement in `SPEC.md`, a golden test tagged with it, and a row in the table above.
+- Findings name the rule, the file and, where there is one, the requirement.
+
+## Layout
+
+- `src/cli.ts`: argument parsing and output.
+- `src/rules/`: one file per command.
+- `src/spec.ts`, `src/load.ts`, `src/junit.ts`, `src/frontmatter.ts`: parsers.
+- `tests/golden/`: one tagged test per requirement. `tests/`: untagged parser tests.
+
+## Decisions
+
+ADR-0001 (no dependencies), ADR-0002 (language-neutral boundary lint), ADR-0003 (format details).

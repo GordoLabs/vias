@@ -1,0 +1,49 @@
+# Repository guide
+
+One monorepo for Core, packs, tenants and the tooling around them. Code is placed by ownership tier, and the checks in `checks/` enforce that placement with no AI involved.
+
+## Layout
+
+| Path                   | What lives there                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `core/<module>`        | Core modules: `auth`, `data`, `jobs`, `ui-kit`, `connectors-sdk`. One thin kit per backend language |
+| `packs/<pack>`         | Shared packs: industry, niche and cross-industry. Packs may depend on packs. First: `internal-ops`  |
+| `tenants/<tenant>`     | Each system we build is one tenant. First: `issue-tracker` (dogfood)                                |
+| `templates/`           | One service template per backend language: TypeScript, Python, Java, Go                             |
+| `migrations/`          | Plain SQL migration files, shared by every language                                                 |
+| `skills/`              | Agent Skills (`SKILL.md` folders), harness-agnostic                                                 |
+| `checks/`              | The check CLI and CI gate                                                                           |
+| `mcp/`                 | MCP server: contracts, component catalog, check results                                             |
+| `builder/`             | Our optional builder agent, a thin layer over the above                                             |
+| `.changes/`            | One change file per change: declared spec impact and ticket link                                    |
+| `spec/retired-ids.txt` | Requirement IDs that must never be reused                                                           |
+| `personas/`            | One file per Core persona. Packs and tenants keep theirs in their own `personas/`                   |
+| `docs/adr/`            | Decision records and their index                                                                    |
+
+Every module has a `SPEC.md` (what it must achieve), an `AGENTS.md` (purpose, rules, extension points, do-not-touch), `contracts/` and `tests/golden/`.
+
+## Rules
+
+1. **Tiers point one way.** Core never imports packs or tenants. Packs never import tenants. Tenants never import each other.
+2. **Modules meet at their public surface.** Code other modules must not use goes under an `internal/` directory.
+3. **Requirements are proven.** Every active requirement in a `SPEC.md` names a persona and has a passing test with `[ID]` in its title.
+4. **The spec changes with the behavior.** Every change adds one file under `.changes/` declaring its spec impact, and the declaration must match the `SPEC.md` diff.
+5. **Decisions are recorded.** A choice that departs from a default or from the design goes in `docs/adr/`.
+
+The formats for requirements, test tags, change files and personas are in `checks/AGENTS.md`.
+
+## Before asking for review
+
+```bash
+pnpm install    # once: TypeScript and Biome
+pnpm lint       # format and lint
+pnpm typecheck
+pnpm test       # writes JUnit reports to .reports/junit
+pnpm check      # spec, boundaries, proof, changes
+```
+
+`node checks/src/cli.ts spec boundaries` needs nothing installed. To run it on every commit: `git config core.hooksPath .githooks`.
+
+## Not built yet
+
+Everything except `checks/` is a placeholder with an empty spec: the Core modules, the pack, the tenant, the templates, migrations, skills, the MCP server and the builder.

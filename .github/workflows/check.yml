@@ -1,0 +1,43 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Format and lint
+        run: pnpm lint
+      - name: Types
+        run: pnpm typecheck
+      - name: Spec format and tier boundaries
+        run: node checks/src/cli.ts spec boundaries
+      - name: Tests
+        run: pnpm test
+      - name: Every requirement is proven
+        run: node checks/src/cli.ts proof
+      - name: Change file matches the spec diff
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node checks/src/cli.ts changes --base "origin/$BASE_REF"

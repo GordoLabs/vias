@@ -1,0 +1,8 @@
+packages:
+  - checks
+  - mcp
+  - builder
+  - core/*
+  - packs/*
+  - tenants/*
+  - templates/typescript
