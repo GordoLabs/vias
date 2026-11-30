@@ -1,0 +1,61 @@
+# Catalog
+
+**Purpose:** The list of every repository the stack is built from, ours and open source, and the sync that keeps the open source projects we change in step with upstream.
+
+**Status:** placeholder. The spec is written and every requirement is `proposed`. Nothing is built: there are no entries, no check rule and no sync.
+
+## Entry format
+
+One file per entry, `catalog/entries/<id>.md`:
+
+```markdown
+---
+id: better-auth
+kind: library            # platform | app | library | tool | service
+origin: open-source      # ours | open-source
+repository: https://github.com/better-auth/better-auth
+pin: v1.3.4              # a tag or a commit, never a branch
+license: MIT             # SPDX
+access: public           # public | granted
+relationship: use        # open source only: use | contribute | fork
+fork: https://github.com/GordoLabs/better-auth   # contribute and fork only
+contributing:            # open source we contribute to
+  guide: https://github.com/better-auth/better-auth/blob/main/CONTRIBUTING.md
+  agreement: none        # none | cla | dco
+  signed: false          # cla only: GordoLabs LLC has signed the corporate CLA
+  bot-sign-off: false    # dco only: the project accepts the bot account's sign-off
+  automated: allowed     # allowed | disclosed | forbidden | unknown
+why: ADR-0006
+---
+
+Used by `core/auth` as the built-in authenticator.
+```
+
+## How to change an open source project
+
+Work down `place-change`'s ladder and stop at the first step that works. First configure the project. Then use its own extension points. Then wrap it in our code. Then contribute the change upstream. Keep a lasting fork only when we plan to diverge substantially, or when upstream declined something we need (ADR-0008).
+
+To contribute, or to keep a fork: create `GordoLabs/<name>` as a fork with the project as `upstream`, set the entry's relationship, and make each change with `record-customization`. In an open source fork, a record also carries an upstream status: `candidate`, `submitted`, `declined` or `kept`.
+
+## The sync
+
+The sync is a scheduled workflow in this repository. Its four jobs are in `SPEC.md`: pin bumps, upstream merges into forks, packaging candidates, and retiring records. It changes our repositories only through pull requests. It submits contributions upstream itself, from a GordoLabs bot account, and discloses that each one was prepared by an agent. It does this only within the project's recorded contribution policy. A project that needs a DCO sign-off the bot cannot give gets a prepared pull request, which a person submits (ADR-0008).
+
+## Rules
+
+- Requirements live in `SPEC.md`. Every active one needs a passing test tagged `[CATALOG-Rnnn]`.
+- No entry names an organization. Grants to `granted` entries live in GitHub team membership.
+- The entry check is deterministic and makes no network call. Only the sync goes online.
+- Code other modules must not import goes under an `internal/` directory.
+
+## Extension points
+
+None yet.
+
+## Do not touch
+
+Nothing yet.
+
+## Decisions
+
+ADR-0005 (forks, and no registry in the build path), ADR-0007 (licensing), ADR-0008 (this module).

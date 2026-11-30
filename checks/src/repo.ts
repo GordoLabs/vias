@@ -37,7 +37,7 @@ export const TIER_DIRS: Record<string, Tier> = {
 };
 
 /** Top-level directories that are themselves a module. */
-export const TOOL_MODULES = ["checks", "mcp", "builder"];
+export const TOOL_MODULES = ["checks", "mcp", "builder", "catalog"];
 
 const SKIP_DIRS = new Set([
 	"node_modules",
