@@ -31,6 +31,10 @@ why: ADR-0006
 Used by `core/auth` as the built-in authenticator.
 ```
 
+## Keeping it current
+
+Every change that brings a repository into the stack, moves its pin, changes our relationship to it, or removes it also changes its entry. The `add-to-catalog` skill says how, and `create-app`, `write-adr` and `place-change` say when.
+
 ## How to change an open source project
 
 Work down `place-change`'s ladder and stop at the first step that works. First configure the project. Then use its own extension points. Then wrap it in our code. Then contribute the change upstream. Keep a lasting fork only when we plan to diverge substantially, or when upstream declined something we need (ADR-0008).

@@ -31,6 +31,10 @@ This skill decides and records. It changes no code.
 7. Record the placement decision in the change file's description (`write-spec` writes the file): tier, module, extension point, and the reason in one sentence.
 8. Do not edit files outside the chosen tier. From an app, that means nothing under `.platform/`: a Core or pack change is made in the platform repository. `run-checks` enforces the direction of imports, not placement, so this step is on you.
 
+## A change to an open source project
+
+When the change needs an open source project to behave differently, do not patch it inside our module. Work down the ladder in ADR-0008: configure it, use its own extension points, or wrap it in our code. Next, contribute the change upstream. Keep a lasting fork only when we plan to diverge substantially. Contributing and forking both happen in a `GordoLabs/<name>` fork, so update the project's catalog entry first with `add-to-catalog`. Then make the change there with `record-customization`.
+
 ## In an organization's fork of an app
 
 A fork may change anything, and every upstream file it changes is a place a later merge can conflict (ADR-0005). After steps 1 and 2, pick the first layer in this order that does the job, and say in the change file which one and why the ones above it did not:

@@ -29,6 +29,7 @@ Every module has a `SPEC.md` (what it must achieve), an `AGENTS.md` (purpose, ru
 3. **Requirements are proven.** Every active requirement in a `SPEC.md` names a persona and has a passing test with `[ID]` in its title.
 4. **The spec changes with the behavior.** Every change adds one file under `.changes/` declaring its spec impact, and the declaration must match the `SPEC.md` diff.
 5. **Decisions are recorded.** A choice that departs from a default or from the design goes in `docs/adr/`.
+6. **The stack is catalogued.** A repository that joins the stack, changes pin or relationship, or leaves it, gets its `catalog/entries/` change in the same piece of work (`add-to-catalog`, ADR-0008). That covers a new app, an open source project a decision adopts, and our first change to an open source project.
 
 The formats for requirements, test tags, change files and personas are in `checks/AGENTS.md`.
 
@@ -47,10 +48,10 @@ pnpm check      # spec, boundaries, proof, changes, drift
 
 ## Not built yet
 
-`checks/` is built, and `skills/` holds the 27 P0 skills and two for forks (`skills/README.md` lists them, and says which steps are by hand until the module they script exists). `core/auth` has its TypeScript kit and a basic built-in authenticator, email and password on Better Auth (ADR-0006); provider connectors, roles and the other languages' kits are not built. Everything else is a placeholder with an empty spec: the other Core modules, the pack, the templates, the MCP server and the builder. `catalog/` has a spec of proposed requirements (ADR-0008) and nothing built. Until the rest of Core exists, the issue tracker carries its own row-level security and telemetry as stand-ins, and its identity stand-in until it adopts `core/auth` (ADR-0004, in its repository).
+`checks/` is built, and `skills/` holds the 27 P0 skills, two for forks and `add-to-catalog` (`skills/README.md` lists them, and says which steps are by hand until the module they script exists). `core/auth` has its TypeScript kit and a basic built-in authenticator, email and password on Better Auth (ADR-0006); provider connectors, roles and the other languages' kits are not built. Everything else is a placeholder with an empty spec: the other Core modules, the pack, the templates, the MCP server and the builder. `catalog/` has a spec of proposed requirements (ADR-0008) and nothing built. Until the rest of Core exists, the issue tracker carries its own row-level security and telemetry as stand-ins, and its identity stand-in until it adopts `core/auth` (ADR-0004, in its repository).
 
 The parts that keep a fork mergeable are built: customization records, the `drift` check, and the `record-customization` and `merge-upstream` skills. The skills are worded for both kinds of repository: this one, and an app's own, where `skills/` and `checks/` are links into `.platform/`. `create-app` scaffolds a new app's repository with its platform pin; the language tooling and CI still come by hand until the templates exist. Not done yet: the check CLI still accepts a `tenants/` tier that nothing uses. Releases are git tags (`v0.4.0` is the latest an app pins).
 
 ## Working with the skills
 
-Start a task with `orient`, then `place-change`. Change what a module must do with `write-spec`, build with the skill for the job (`add-entity`, `add-workflow`, `compose-screen` and the rest), record decisions with `write-adr`, and finish with `update-context` and `run-checks`.
+Start a task with `orient`, then `place-change`. Change what a module must do with `write-spec`, build with the skill for the job (`add-entity`, `add-workflow`, `compose-screen` and the rest), record decisions with `write-adr`, keep the catalog current with `add-to-catalog` whenever a repository joins or leaves the stack, and finish with `update-context` and `run-checks`.
