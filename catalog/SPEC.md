@@ -140,7 +140,7 @@ On its schedule, the sync merges the upstream project's latest release into each
 **Status:** proposed
 **Why:** ADR-0008
 
-For each `candidate` record, the sync prepares a branch from upstream's default branch holding only that change. It runs upstream's own tests and linters on the branch and drafts the pull request description from the record. A branch whose upstream checks fail is not offered for submission.
+For each `candidate` record, the sync prepares a branch from upstream's default branch holding only that change. It runs upstream's own tests and linters on the branch and drafts the pull request description from the record. A branch whose upstream checks fail is not offered for submission. Every pull request it submits says it was prepared by an agent and links its customization record.
 
 ### CATALOG-R013: A contribution is offered only within the project's contribution policy
 
@@ -150,7 +150,7 @@ For each `candidate` record, the sync prepares a branch from upstream's default 
 **Status:** active
 **Why:** ADR-0008
 
-The sync submits no contribution to a project whose entry does not record its contribution policy, or whose policy forbids automated or AI-assisted contributions. It does not submit to a project that requires a CLA until the entry records that GordoLabs LLC has signed it. It does not submit to a project that requires a DCO sign-off the bot account cannot give; that contribution waits for a person to submit. Every pull request the sync opens says it was prepared by an agent and links its customization record.
+The sync plans every candidate with who may submit it. Nobody may, when the entry does not record the project's contribution policy, when the project's stance on automated or AI-assisted contributions is unknown or forbids them, or when the project requires a CLA the entry does not record GordoLabs LLC as having signed. A person must, when the project requires a DCO sign-off the bot account cannot give. Otherwise the sync may submit it.
 
 ### CATALOG-R014: A change upstream released retires its record
 

@@ -41,6 +41,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Plan
+        shell: bash # pipefail, so an error in the plan fails the run
         env:
           GH_TOKEN: ${{ secrets.CATALOG_SYNC_TOKEN || github.token }}
         run: node catalog/src/cli.ts plan | tee "$RUNNER_TEMP/plan.txt"

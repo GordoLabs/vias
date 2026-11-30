@@ -65,23 +65,20 @@ test("a submitted change in upstream's release is planned for retirement", () =>
 	);
 });
 
-test("a contribute fork with no records goes back to use", () => {
+test("a contribute fork with no records is reported, not applied", () => {
 	const actions = plan([entry(contributed)], fakeGh(healthyFork()));
-	const back = actions.find((action) => action.kind === "return-to-use");
-	assert.ok(back);
+	assert.ok(actions.some((action) => action.kind === "return-to-use"));
 
 	const root = makeRoot({
 		"catalog/entries/better-auth.md": entryText(contributed),
 	});
-	const { exec } = fakeExec();
+	const { exec, calls } = fakeExec();
 	apply(actions, { root, exec, base: "main" });
-	const text = readFileSync(
-		join(root, "catalog/entries/better-auth.md"),
-		"utf8",
+	assert.deepEqual(calls, [], "apply leaves it to a person");
+	assert.equal(
+		readFileSync(join(root, "catalog/entries/better-auth.md"), "utf8"),
+		entryText(contributed),
 	);
-	assert.match(text, /^relationship: use$/m);
-	assert.match(text, /^pin: v1\.7\.29$/m);
-	assert.doesNotMatch(text, /^fork:/m);
 });
 
 test("helpers", () => {

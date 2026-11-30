@@ -49,22 +49,19 @@ function changeName(branch: string): string {
 	return branch.replace(/^catalog-sync\//, "catalog-sync-").toLowerCase();
 }
 
-/** Applies `bump` and `return-to-use`; returns one log line per action it handled. */
+/** Applies `bump`; returns one log line per action it handled. Every other action is only reported. */
 export function apply(actions: Action[], options: ApplyOptions): string[] {
 	const { root, base } = options;
 	const run = (command: string, ...args: string[]) =>
 		options.exec(command, args, root);
 	const log: string[] = [];
-	const todo = actions.filter(
-		(action) => action.kind === "bump" || action.kind === "return-to-use",
-	);
+	const todo = actions.filter((action) => action.kind === "bump");
 	if (todo.length === 0) return log;
 	run("git", "fetch", "--quiet", "origin", base);
 
 	for (const action of todo) {
-		if (action.kind !== "bump" && action.kind !== "return-to-use") continue;
-		const target = action.kind === "bump" ? action.to : action.release;
-		const branch = branchName(action.entry, target);
+		if (action.kind !== "bump") continue;
+		const branch = branchName(action.entry, action.to);
 		const open = run(
 			"gh",
 			"pr",
@@ -86,27 +83,12 @@ export function apply(actions: Action[], options: ApplyOptions): string[] {
 		run("git", "checkout", "--quiet", "-B", branch, `origin/${base}`);
 		const path = join(root, action.file);
 		const text = readFileSync(path, "utf8");
-		let title: string;
-		let summary: string;
-		if (action.kind === "bump") {
-			writeFileSync(path, setFields(text, { pin: action.to }));
-			if (action.package && action.version) {
-				run("pnpm", "-r", "update", `${action.package}@${action.version}`);
-			}
-			title = `Move ${action.entry} to ${action.to}`;
-			summary = `Moves the \`${action.entry}\` catalog entry from \`${action.from}\` to upstream's latest release, \`${action.to}\`${action.package ? `, and the \`${action.package}\` dependency to \`${action.version}\` in every manifest and the lockfile` : ""}.`;
-		} else {
-			writeFileSync(
-				path,
-				setFields(text, {
-					relationship: "use",
-					pin: action.release,
-					fork: undefined,
-				}),
-			);
-			title = `Return ${action.entry} to upstream ${action.release}`;
-			summary = `Every change in our fork of \`${action.entry}\` is now in upstream's \`${action.release}\`, so the entry goes back to \`use\`, pinned to that release, and no longer names the fork.`;
+		writeFileSync(path, setFields(text, { pin: action.to }));
+		if (action.package && action.version) {
+			run("pnpm", "-r", "update", `${action.package}@${action.version}`);
 		}
+		const title = `Move ${action.entry} to ${action.to}`;
+		const summary = `Moves the \`${action.entry}\` catalog entry from \`${action.from}\` to upstream's latest release, \`${action.to}\`${action.package ? `, and the \`${action.package}\` dependency to \`${action.version}\` in every manifest and the lockfile` : ""}.`;
 		run(
 			"node",
 			"skills/write-spec/scripts/new-change.ts",

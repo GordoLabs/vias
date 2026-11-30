@@ -53,11 +53,11 @@ export type Action =
 			pr: string;
 			release: string;
 	  }
-	/** CATALOG-R014: a `contribute` fork has no records left, so the entry goes back to `use`. */
+	/** CATALOG-R014: a `contribute` fork has no records left. Reported only: without the fork's drift check (R008), no records may mean unrecorded changes. */
 	| { kind: "return-to-use"; entry: string; file: string; release: string };
 
 /** Actions this code carries out itself; the rest need an agent and are only reported. */
-export const APPLIED = new Set<Action["kind"]>(["bump", "return-to-use"]);
+export const APPLIED = new Set<Action["kind"]>(["bump"]);
 
 const sameRepo = (a: string | undefined, b: string | undefined) =>
 	a !== undefined && b !== undefined && a.toLowerCase() === b.toLowerCase();

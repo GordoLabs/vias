@@ -72,12 +72,12 @@ node catalog/src/cli.ts apply --base main  # also opens the pull requests it can
 | ---------------- | --------------------------------------------------------------------- | ------------------------------------- |
 | `problem`        | A fork fails CATALOG-R007, or a record has no upstream status (R009)  | A person; an `error` fails the run     |
 | `bump`           | A `use` entry is behind upstream's latest release (R010)              | `apply`: a pull request here           |
-| `return-to-use`  | A `contribute` fork has no records left (R014)                        | `apply`: a pull request here           |
+| `return-to-use`  | A `contribute` fork has no records left (R014)                        | A person, until the fork's drift check (R008) can tell no changes from unrecorded ones |
 | `merge-upstream` | A fork lacks upstream's latest release (R011)                         | An agent, not built                    |
 | `package`        | A record is an upstream `candidate`, gated by the policy (R012, R013) | An agent, not built                    |
 | `retire`         | Upstream released a `submitted` change (R014)                         | The fork's next merge, not built       |
 
-`.github/workflows/catalog-sync.yml` runs it every Monday and on demand. It plans on every run. It applies only when the repository variable `CATALOG_SYNC_MODE` is `apply` (or a manual run asks for it) and the secret `CATALOG_SYNC_TOKEN` holds the bot's token. Pull requests opened with the default `GITHUB_TOKEN` would not trigger the checks, so `apply` refuses to run with it. Every pull request the sync opens says it was opened by an automated job.
+`.github/workflows/catalog-sync.yml` runs it every Monday and on demand. It plans on every run. It applies only when the repository variable `CATALOG_SYNC_MODE` is `apply` (or a manual run asks for it) and the secret `CATALOG_SYNC_TOKEN` holds the bot's token. Pull requests opened with the default `GITHUB_TOKEN` would not trigger the checks, so `apply` refuses to run with it. Every pull request the sync opens says it was opened by an automated job. It skips a bump while one for the same release is open; a bump someone closed without merging is opened again on the next run.
 
 Who may submit upstream is decided by `src/policy.ts` from the entry's contribution fields (ADR-0008, CATALOG-R013). The sync submits only when the policy is recorded and allows it.
 
