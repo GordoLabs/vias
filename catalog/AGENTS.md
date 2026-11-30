@@ -77,7 +77,18 @@ node catalog/src/cli.ts apply --base main  # also opens the pull requests it can
 | `package`        | A record is an upstream `candidate`, gated by the policy (R012, R013) | An agent, not built                    |
 | `retire`         | Upstream released a `submitted` change (R014)                         | The fork's next merge, not built       |
 
-`.github/workflows/catalog-sync.yml` runs it every Monday and on demand. It plans on every run. It applies only when the repository variable `CATALOG_SYNC_MODE` is `apply` (or a manual run asks for it) and the secret `CATALOG_SYNC_TOKEN` holds the bot's token. Pull requests opened with the default `GITHUB_TOKEN` would not trigger the checks, so `apply` refuses to run with it. Every pull request the sync opens says it was opened by an automated job. It skips a bump while one for the same release is open; a bump someone closed without merging is opened again on the next run.
+`.github/workflows/catalog-sync.yml` runs it every Monday and on demand. It plans on every run. It applies only when the repository variable `CATALOG_SYNC_MODE` is `apply` (or a manual run asks for it) and the sync's GitHub App is set up (ADR-0008). Pull requests opened with the default `GITHUB_TOKEN` would not trigger the checks, so `apply` never uses it. Every pull request the sync opens says it was opened by an automated job. It skips a bump while one for the same release is open; a bump someone closed without merging is opened again on the next run.
+
+### Setting up the GitHub App
+
+A person with owner rights on the GordoLabs organization does this once:
+
+1. Create a GitHub App owned by the organization (Settings → Developer settings → GitHub Apps). Turn off its webhook. Give it these repository permissions: Contents read and write, Pull requests read and write, and Metadata read.
+2. Install it on the organization, for `vias` and for every `GordoLabs/<name>` fork the catalog names.
+3. In `vias`, add the App's client ID as the repository variable `CATALOG_SYNC_APP_CLIENT_ID`, and a private key generated for it as the secret `CATALOG_SYNC_APP_PRIVATE_KEY`.
+4. Run the workflow by hand in `plan` mode, then in `apply` mode. When both work, set the variable `CATALOG_SYNC_MODE` to `apply` for the weekly runs.
+
+The workflow asks for a token with only Contents and Pull requests write, whatever else the App is granted. Commits are made as `<app-slug>[bot]`.
 
 Who may submit upstream is decided by `src/policy.ts` from the entry's contribution fields (ADR-0008, CATALOG-R013). The sync submits only when the policy is recorded and allows it.
 
