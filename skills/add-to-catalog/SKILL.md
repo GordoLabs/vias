@@ -31,6 +31,7 @@ Transitive dependencies, and dev tooling nobody runs in production (linters, tes
 2. Check that no entry exists: `grep -rl "repository: <url>" catalog/entries/`. If one does, update it instead of adding a second.
 3. Gather the facts from the source, never from memory:
    - **Repository:** the canonical git URL. For open source, the upstream project, not a mirror.
+   - **Package:** if the stack installs it from a package manager, `npm:<name>`. With it, the sync's pin bumps move the dependency too.
    - **Pin:** the tag that the stack uses (`gh api repos/<owner>/<repo>/tags`). For an open source library, it matches the version in the lockfile that uses it. Use a commit only when no tag exists, and say so in the body. Never use a branch.
    - **License:** the SPDX identifier from the repository's license file or package manifest. Do not use GitHub's guess when it says "Other". If the license is not MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PostgreSQL or FSL-1.1-ALv2, stop. It needs a decision record (`write-adr`) that accepts it before the entry goes in.
    - **Access:** `public` if anyone can read the repository, `granted` if not. Never name an organization.

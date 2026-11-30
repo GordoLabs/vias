@@ -2,7 +2,7 @@
 
 **Purpose:** The list of every repository the stack is built from, ours and open source, and the sync that keeps the open source projects we change in step with upstream.
 
-**Status:** the entries and their check (`node checks/src/cli.ts catalog`, rules E1 to E5) are built, so CATALOG-R002 to R006 are active. Not built: the sync, and the checks that need the network (CATALOG-R007 and up).
+**Status:** built: the entries, their check (`node checks/src/cli.ts catalog`, rules E1 to E5), and the sync's planner and pin bumps. Not built: the sync's agent jobs, which merge upstream into forks and package candidates (CATALOG-R008, R011, R012, and record deletion in R014), and the check that every repository in the stack has an entry (R001).
 
 ## Entry format
 
@@ -38,6 +38,7 @@ Used by `core/auth` as the built-in authenticator.
 | `access`       | `public` or `granted`. Never name an organization                                           |
 | `relationship` | Open source only: `use`, `contribute` or `fork`                                             |
 | `fork`         | `contribute` and `fork` only: the `GordoLabs/<name>` repository                             |
+| `package`      | Where the stack installs it from, such as `npm:better-auth`. A pin bump also moves it        |
 | `contributing` | Open source only: the project's contribution guide                                          |
 | `agreement`    | `none`, `cla` or `dco`                                                                      |
 | `cla-signed`   | `yes` or `no`: GordoLabs LLC has signed the project's corporate CLA                         |
@@ -57,7 +58,28 @@ To contribute, or to keep a fork: create `GordoLabs/<name>` as a fork with the p
 
 ## The sync
 
-The sync is a scheduled workflow in this repository. Its four jobs are in `SPEC.md`: pin bumps, upstream merges into forks, packaging candidates, and retiring records. It changes our repositories only through pull requests. It submits contributions upstream itself, from a GordoLabs bot account, and discloses that each one was prepared by an agent. It does this only within the project's recorded contribution policy. A project that needs a DCO sign-off the bot cannot give gets a prepared pull request, which a person submits (ADR-0008).
+`catalog/src/` is the sync. It uses the Node standard library and the `gh` CLI, and is the only part of the catalog that goes online.
+
+```bash
+node catalog/src/cli.ts plan               # what it would do, changing nothing
+node catalog/src/cli.ts plan --format json
+node catalog/src/cli.ts apply --base main  # also opens the pull requests it can
+```
+
+`plan` reads each open source entry and its fork on GitHub and lists actions:
+
+| Action           | When                                                                  | Who carries it out                    |
+| ---------------- | --------------------------------------------------------------------- | ------------------------------------- |
+| `problem`        | A fork fails CATALOG-R007, or a record has no upstream status (R009)  | A person; an `error` fails the run     |
+| `bump`           | A `use` entry is behind upstream's latest release (R010)              | `apply`: a pull request here           |
+| `return-to-use`  | A `contribute` fork has no records left (R014)                        | `apply`: a pull request here           |
+| `merge-upstream` | A fork lacks upstream's latest release (R011)                         | An agent, not built                    |
+| `package`        | A record is an upstream `candidate`, gated by the policy (R012, R013) | An agent, not built                    |
+| `retire`         | Upstream released a `submitted` change (R014)                         | The fork's next merge, not built       |
+
+`.github/workflows/catalog-sync.yml` runs it every Monday and on demand. It plans on every run. It applies only when the repository variable `CATALOG_SYNC_MODE` is `apply` (or a manual run asks for it) and the secret `CATALOG_SYNC_TOKEN` holds the bot's token. Pull requests opened with the default `GITHUB_TOKEN` would not trigger the checks, so `apply` refuses to run with it. Every pull request the sync opens says it was opened by an automated job.
+
+Who may submit upstream is decided by `src/policy.ts` from the entry's contribution fields (ADR-0008, CATALOG-R013). The sync submits only when the policy is recorded and allows it.
 
 ## Rules
 

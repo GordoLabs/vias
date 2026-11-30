@@ -1,0 +1,78 @@
+name: catalog-sync
+
+# The catalog sync (ADR-0008, catalog/AGENTS.md). Plans on every run. Opens pull requests only when the
+# repository variable CATALOG_SYNC_MODE is `apply` and the secret CATALOG_SYNC_TOKEN holds the bot's token.
+# Pull requests opened with the default GITHUB_TOKEN would not trigger the checks, so apply refuses to use it.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan (report only) or apply (open pull requests)"
+        type: choice
+        options: [plan, apply]
+        default: plan
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || vars.CATALOG_SYNC_MODE || 'plan' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.CATALOG_SYNC_TOKEN || github.token }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Plan
+        env:
+          GH_TOKEN: ${{ secrets.CATALOG_SYNC_TOKEN || github.token }}
+        run: node catalog/src/cli.ts plan | tee "$RUNNER_TEMP/plan.txt"
+
+      - name: Apply
+        if: env.MODE == 'apply'
+        env:
+          GH_TOKEN: ${{ secrets.CATALOG_SYNC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::CATALOG_SYNC_TOKEN is not set. Apply needs the bot's token, not GITHUB_TOKEN."
+            exit 1
+          fi
+          git config user.name "gordolabs-catalog-sync[bot]"
+          git config user.email "catalog-sync@users.noreply.github.com"
+          node catalog/src/cli.ts apply --base main
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Catalog sync ($MODE)"
+            echo '```'
+            cat "$RUNNER_TEMP/plan.txt" 2>/dev/null || echo "no plan"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # CATALOG-R011 and R012 need an agent: merging upstream into each fork with `merge-upstream`, and packaging
+  # each candidate as its own upstream pull request. They stay off until an agent runner and its key are chosen.
+  agent:
+    if: false
+    needs: sync
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Not built. See catalog/AGENTS.md."
