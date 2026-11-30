@@ -2,34 +2,48 @@
 
 **Purpose:** The list of every repository the stack is built from, ours and open source, and the sync that keeps the open source projects we change in step with upstream.
 
-**Status:** placeholder. The spec is written and every requirement is `proposed`. Nothing is built: there are no entries, no check rule and no sync.
+**Status:** the entries and their check (`node checks/src/cli.ts catalog`, rules E1 to E5) are built, so CATALOG-R002 to R006 are active. Not built: the sync, and the checks that need the network (CATALOG-R007 and up).
 
 ## Entry format
 
-One file per entry, `catalog/entries/<id>.md`:
+One file per entry, `catalog/entries/<id>.md`, checked by `node checks/src/cli.ts catalog` (E1 to E5):
 
 ```markdown
 ---
 id: better-auth
-kind: library            # platform | app | library | tool | service
-origin: open-source      # ours | open-source
+kind: library
+origin: open-source
 repository: https://github.com/better-auth/better-auth
-pin: v1.3.4              # a tag or a commit, never a branch
-license: MIT             # SPDX
-access: public           # public | granted
-relationship: use        # open source only: use | contribute | fork
-fork: https://github.com/GordoLabs/better-auth   # contribute and fork only
-contributing:            # open source we contribute to
-  guide: https://github.com/better-auth/better-auth/blob/main/CONTRIBUTING.md
-  agreement: none        # none | cla | dco
-  signed: false          # cla only: GordoLabs LLC has signed the corporate CLA
-  bot-sign-off: false    # dco only: the project accepts the bot account's sign-off
-  automated: allowed     # allowed | disclosed | forbidden | unknown
+pin: v1.7.29
+license: MIT
+access: public
+relationship: use
+contributing: https://github.com/better-auth/better-auth/blob/main/CONTRIBUTING.md
+agreement: none
+automated: unknown
 why: ADR-0006
 ---
 
 Used by `core/auth` as the built-in authenticator.
 ```
+
+| Field          | Value                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| `id`           | The file name without `.md`                                                                 |
+| `kind`         | `platform`, `app`, `library`, `tool` or `service`                                           |
+| `origin`       | `ours` or `open-source`                                                                     |
+| `repository`   | The canonical git URL; for open source, the upstream project                                |
+| `pin`          | A full commit hash or a version tag, never a branch                                         |
+| `license`      | SPDX identifier. Outside the allow-list it needs a decision record in `why`                  |
+| `access`       | `public` or `granted`. Never name an organization                                           |
+| `relationship` | Open source only: `use`, `contribute` or `fork`                                             |
+| `fork`         | `contribute` and `fork` only: the `GordoLabs/<name>` repository                             |
+| `contributing` | Open source only: the project's contribution guide                                          |
+| `agreement`    | `none`, `cla` or `dco`                                                                      |
+| `cla-signed`   | `yes` or `no`: GordoLabs LLC has signed the project's corporate CLA                         |
+| `bot-sign-off` | `yes` or `no`: the project accepts a DCO sign-off from our bot account                      |
+| `automated`    | The project's stance on automated or AI-assisted contributions: `allowed`, `disclosed`, `forbidden` or `unknown` |
+| `why`          | A decision record ID, or a list such as `[ADR-0005, ADR-0007]`. A `fork` entry needs one    |
 
 ## Keeping it current
 

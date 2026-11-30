@@ -7,10 +7,9 @@ pin: v1.7.29
 license: MIT
 access: public
 relationship: use
-contributing:
-  guide: https://github.com/better-auth/better-auth/blob/main/CONTRIBUTING.md
-  agreement: none
-  automated: unknown
+contributing: https://github.com/better-auth/better-auth/blob/main/CONTRIBUTING.md
+agreement: none
+automated: unknown
 why: ADR-0006
 ---
 

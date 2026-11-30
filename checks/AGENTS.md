@@ -8,6 +8,7 @@
 pnpm test                               # run the tests, write .reports/junit/*.xml
 node checks/src/cli.ts all              # every check
 node checks/src/cli.ts spec boundaries  # static checks only, nothing installed, no reports needed
+node checks/src/cli.ts catalog          # catalog entries only
 node checks/src/cli.ts all --format json
 ```
 
@@ -34,6 +35,11 @@ node checks/src/cli.ts all --format json
 | D1   | `drift`      | In a fork, every changed or deleted upstream file is listed in a customization record    |
 | D2   | `drift`      | In a fork, an edit to upstream's `internal/` code is a warning                           |
 | D3   | `drift`      | Customization records are well formed and list only files that still differ              |
+| E1   | `catalog`    | Catalog entries are well formed: required fields, closed values, unique IDs (CATALOG-R002) |
+| E2   | `catalog`    | Every catalog entry is pinned to a full commit or a version tag (CATALOG-R003)           |
+| E3   | `catalog`    | Every catalog entry's access is `public` or `granted` (CATALOG-R004)                     |
+| E4   | `catalog`    | A license outside the allow-list names a decision record (CATALOG-R005)                  |
+| E5   | `catalog`    | A `fork` entry names the decision that explains it (CATALOG-R006)                        |
 
 Not built yet: P6 and P7 (proposed in `SPEC.md`), the warnings (S4, P4, U4, U5, C7), C3 to C6, C8, U3, the tier rules T1 to T3, waivers and the traceability table.
 
@@ -107,16 +113,16 @@ requirements: [ACME-R004]
 
 - No runtime dependencies: Node standard library only (ADR-0001). Stay within erasable TypeScript syntax.
 - Every rule is deterministic. Nothing here may call a model or the network.
-- A new rule gets a requirement in `SPEC.md`, a golden test tagged with it, and a row in the table above.
+- A new rule gets a requirement in `SPEC.md`, a golden test tagged with it, and a row in the table above. The catalog rules (E1 to E5) prove requirements in `catalog/SPEC.md`, which owns what an entry must be.
 - Findings name the rule, the file and, where there is one, the requirement.
 
 ## Layout
 
 - `src/cli.ts`: argument parsing and output.
-- `src/rules/`: one file per command. `drift.ts` also exports the record parser the `merge-upstream` skill uses.
+- `src/rules/`: one file per command. `drift.ts` also exports the record parser the `merge-upstream` skill uses; `catalog.ts` checks `catalog/entries/`.
 - `src/spec.ts`, `src/load.ts`, `src/junit.ts`, `src/frontmatter.ts`: parsers.
 - `tests/golden/`: one tagged test per requirement. `tests/`: untagged parser tests.
 
 ## Decisions
 
-ADR-0001 (no dependencies), ADR-0002 (language-neutral boundary lint), ADR-0003 (format details), ADR-0005 (forks and the drift rules).
+ADR-0001 (no dependencies), ADR-0002 (language-neutral boundary lint), ADR-0003 (format details), ADR-0005 (forks and the drift rules), ADR-0008 (the catalog rules).

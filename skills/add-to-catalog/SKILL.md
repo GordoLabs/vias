@@ -38,7 +38,7 @@ Transitive dependencies, and dev tooling nobody runs in production (linters, tes
 4. Write `catalog/entries/<id>.md` in the format in `catalog/AGENTS.md`. The `id` is the repository's name in lower case with hyphens. The `why` field names the decision record that brought the repository in, when there is one. In the body, write one or two sentences: which modules use it, for what, and anything unusual about the pin.
 5. For a relationship change to `contribute` or `fork`: create `GordoLabs/<name>` as a fork with the project as `upstream`. Set the entry's `fork` field, and pin the entry to a tag or commit of the fork. For `fork`, also link a decision record that says why contributing upstream was not enough. Every change in the fork is made with `record-customization`.
 6. Write the change file with `new-change.ts --impact none`. If the change already has one, add a sentence to it instead.
-7. Finish with `run-checks`.
+7. Check the entry with `node checks/src/cli.ts catalog` (E1 to E5), then finish with `run-checks`.
 
 ## Never
 
