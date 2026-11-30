@@ -34,6 +34,7 @@ export {
 	type BuiltinAuthenticator,
 	type BuiltinOptions,
 	createBuiltinAuthenticator,
+	MAX_SESSION_CACHE_SECONDS,
 	MIN_PASSWORD_LENGTH,
 	MIN_SECRET_LENGTH,
 	type NewUser,

@@ -13,6 +13,7 @@ const auth = createBuiltinAuthenticator({
 	pool: authPool, // a login role granted auth_service; not the app's own pool
 	secret: process.env.AUTH_SECRET, // 32+ random characters, from SOPS
 	baseUrl: "https://issues.example.com",
+	sessionCacheSeconds: 60, // optional: remember checked sessions for a minute
 });
 
 app.on(["GET", "POST"], `${auth.basePath}/*`, (c) => auth.handler(c.req.raw));
@@ -51,6 +52,7 @@ Run the tests with `pnpm db:up` (a throwaway Postgres on 127.0.0.1:54330), then 
 
 - **Another authenticator**: implement `Authenticator` in `typescript/internal/<provider>.ts`, export its factory from `index.ts`, and prove AUTH-R001 against it. It provisions rows in `auth.users` so that `userId` means the same thing whichever authenticator is in use.
 - **Open sign-up**: `signUp: "open"`.
+- **Session cache**: `sessionCacheSeconds` (0 to 300, default 0) remembers a checked session in this process, so a request carrying it skips the database. Sign-out and every other non-read request to `handler` clear it at once. A session ended any other way, in the database or through another instance, stays good until its entry expires (ADR-0006).
 
 ## Decisions
 
