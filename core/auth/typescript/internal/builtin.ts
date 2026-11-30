@@ -6,6 +6,9 @@ import type { Authenticator, Identity } from "../index.ts";
 export const MIN_PASSWORD_LENGTH = 12;
 const MAX_PASSWORD_LENGTH = 128;
 export const MIN_SECRET_LENGTH = 32;
+export const MAX_SESSION_CACHE_SECONDS = 300;
+/** Sessions remembered at most, per authenticator; the oldest go first. */
+const SESSION_CACHE_ENTRIES = 10_000;
 
 /** A request to the kit that cannot be carried out; `code` is stable. */
 export class AuthError extends Error {
@@ -31,6 +34,18 @@ export interface BuiltinOptions {
 	basePath?: string;
 	/** `closed` (default): only `createUser` adds users. `open`: anyone may sign up. */
 	signUp?: "closed" | "open";
+	/**
+	 * How long, in seconds, this authenticator remembers a session it has
+	 * checked, so later requests carrying it skip the database. 0 (default)
+	 * checks every request; at most 300.
+	 *
+	 * Any request `handler` serves that is not a read, sign-out among them,
+	 * clears it at once, and no session is remembered past its own expiry. A
+	 * session ended any other way stays good until its entry expires: one
+	 * revoked in the database, or signed out through another process running
+	 * the same app (ADR-0006).
+	 */
+	sessionCacheSeconds?: number;
 }
 
 export interface NewUser {
@@ -122,18 +137,55 @@ export function createBuiltinAuthenticator(
 	options: BuiltinOptions,
 ): BuiltinAuthenticator {
 	const config = libraryOptions(options);
+	const cacheSeconds = options.sessionCacheSeconds ?? 0;
+	if (
+		!Number.isInteger(cacheSeconds) ||
+		cacheSeconds < 0 ||
+		cacheSeconds > MAX_SESSION_CACHE_SECONDS
+	) {
+		throw new AuthError(
+			"invalid_config",
+			`sessionCacheSeconds must be a whole number from 0 to ${MAX_SESSION_CACHE_SECONDS}`,
+		);
+	}
 	const auth = betterAuth(config);
+	// Keyed by the whole Cookie header the library verified: a cookie that
+	// differs at all, a forged signature among them, is checked afresh.
+	const sessions = new Map<string, { identity: Identity; until: number }>();
 
 	return {
 		basePath: config.basePath,
-		handler: (request) => auth.handler(request),
+		handler(request) {
+			const reads = request.method === "GET" || request.method === "HEAD";
+			if (!reads) sessions.clear();
+			return auth.handler(request);
+		},
 
 		async authenticate(request): Promise<Identity | null> {
+			const cookie = request.headers.get("cookie");
+			if (cacheSeconds > 0 && cookie) {
+				const cached = sessions.get(cookie);
+				if (cached && cached.until > Date.now()) return cached.identity;
+				if (cached) sessions.delete(cookie);
+			}
 			try {
 				const found = await auth.api.getSession({ headers: request.headers });
 				if (!found) return null;
 				const { id, email, name } = found.user;
-				return { userId: id, email, name };
+				const identity = { userId: id, email, name };
+				if (cacheSeconds > 0 && cookie) {
+					if (sessions.size >= SESSION_CACHE_ENTRIES) {
+						sessions.delete(sessions.keys().next().value as string);
+					}
+					sessions.set(cookie, {
+						identity,
+						until: Math.min(
+							Date.now() + cacheSeconds * 1000,
+							new Date(found.session.expiresAt).getTime(),
+						),
+					});
+				}
+				return identity;
 			} catch (error) {
 				// A malformed cookie is nobody. A database that cannot be
 				// reached is not: the caller must see that.
