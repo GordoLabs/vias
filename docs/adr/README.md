@@ -12,3 +12,4 @@ One file per decision, named `NNNN-short-title.md`. A requirement links to one w
 | [ADR-0007](0007-the-platform-is-public-under-the-functional-source-license.md) | The platform is public under the Functional Source License (FSL-1.1-ALv2) |
 | [ADR-0008](0008-one-catalog-lists-every-repository-the-stack-is.md) | One catalog lists every repository the stack is built from; open source changes go upstream first and forks are kept by the fork machinery |
 | [ADR-0009](0009-every-app-is-ai-native-its-contract-is.md) | Every app is AI-native: its contract is also an MCP server and a CLI, its users get skills, and an agent acts as the signed-in user |
+| [ADR-0010](0010-every-cli-is-rust-released-for-linux-macos-and.md) | Every CLI we ship is Rust, one binary per app whatever its backend language, released for Linux, macOS and Windows |

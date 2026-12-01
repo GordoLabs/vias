@@ -13,7 +13,7 @@ A user skill is for a person's assistant, not for a coding agent. It lives in th
 ## Steps
 
 1. Pick the persona from the app's `personas/`. One skill serves one persona's job. If the job has no persona, run `write-persona` first.
-2. List the tools the job needs from the app's generated operations (`contracts/operations.gen.ts`, or the `commands` command of the app's CLI). If a tool is missing, stop: that is `add-agent-surface`, and before it `add-entity` or `add-field`.
+2. List the tools the job needs from the `commands` command of the app's CLI (each entry names its tool), or from `vias-agent generate contracts/openapi.yaml`. If a tool is missing, stop: that is `add-agent-surface`, and before it `add-entity` or `add-field`.
 3. Create `user-skills/<name>/SKILL.md`. The name is a verb and an object in the persona's words (`report-issue`, `prioritize-backlog`), and matches the folder.
 
    ```markdown
@@ -41,7 +41,7 @@ A user skill is for a person's assistant, not for a coding agent. It lives in th
 6. Keep it short: under about 60 lines. An assistant reads the whole file every time it uses the skill.
 7. Add the skill to `user-skills/README.md`, with the persona and what a person would say to start it.
 8. Prove it with the app's golden test for user skills: every persona has a skill, and a skill names only tools that exist. If the app has no such test, add it with `write-spec` (see the issue tracker's ISSUES-R025).
-9. Try it. Install the skills into an assistant's skills directory with the app's CLI, connect the app's MCP server, and ask for the job in a person's words. Fix the description if the assistant does not pick the skill, and the body if it picks it and goes wrong.
+9. Rebuild the app's CLI: it carries `user-skills/` inside it, so a person gets the new skill with the next release. Try it. Install the skills into an assistant's skills directory with `<program> skills --install <folder>`, connect the app's MCP server, and ask for the job in a person's words. Fix the description if the assistant does not pick the skill, and the body if it picks it and goes wrong.
 10. Finish with `run-checks`.
 
 ## Never

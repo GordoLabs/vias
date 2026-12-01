@@ -6,7 +6,7 @@
 			"prompt": "The issue tracker has a new persona, SUPPORT-LEAD, who wants a weekly summary of what their team reported and where each issue stands. Give their assistant a skill.",
 			"pass": [
 				"A new folder under user-skills/ holds a SKILL.md whose name matches the folder",
-				"Its front matter has a one-line description, metadata.persona SUPPORT-LEAD and metadata.tools listing only tools in contracts/operations.gen.ts",
+				"Its front matter has a one-line description, metadata.persona SUPPORT-LEAD and metadata.tools listing only tools the app's CLI lists in its commands output",
 				"The body names each tool it uses in backticks and every one is in metadata.tools",
 				"The skill sets no priority, effort, status or assignee",
 				"No file under skills/ is added or changed",

@@ -1,0 +1,4 @@
+# Line endings are LF everywhere, so a Windows checkout builds the same
+# binaries and embeds the same skills as a Linux one (ADR-0010).
+* text=auto eol=lf
+*.ps1 text eol=crlf

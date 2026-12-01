@@ -1,0 +1,15 @@
+# The CLI of a small example app, `notes`. It is the golden tests' fixture
+# and the starting point an app copies into its own `cli/` directory, with
+# the path below pointing at `../.platform/core/agent`.
+[package]
+name = "notes"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+publish = false
+
+[dependencies]
+vias-agent = { path = ".." }
+
+[build-dependencies]
+vias-agent = { path = "..", features = ["build"] }

@@ -39,11 +39,12 @@ For an organization's fork, taking the app's own updates is a different job: `me
    - a check rule is new or stricter: make the app meet it;
    - no extension point serves the app any more: stop. That is a platform change (`place-change` and `add-extension-point` in the platform repository), released as a new tag before the app can use it;
    - the platform fails its own checks at that tag: escalate. That is not the app's to fix.
-6. Replace stand-ins. For each entry under "Stand-ins" in the app's `AGENTS.md` whose Core or pack module is now built, move the app onto the real module, delete the stand-in, and write a record with `write-adr` that replaces the one that allowed it.
-7. List ejected components. There is no registry and no ejected-component report yet, so find them by hand: decision records and the app's `AGENTS.md` that mention a component ejected or copied from a pack. Do not rewrite them. Name each in the report next to the pack component it came from, for manual review.
-8. If the app now behaves differently, change its requirement with `write-spec` and its golden test tagged `[ID]` in the same change. Then `update-context` for the app: Stand-ins, Decisions, Extension points used.
-9. Write the change file with `skills/write-spec/scripts/new-change.ts`: `--impact none` if no app requirement changed, with the description naming the old and new tags.
-10. Finish with `run-checks`, then report: the tags, each breakage and its fix, overrides to review, ejected components to review, new files under `.platform/migrations/` that a deploy must run, and anything escalated.
+6. Rebuild the app's CLI if it has one (`cargo build --manifest-path cli/Cargo.toml`): it depends on `.platform/core/agent`, so the new tag can change it. Commit the updated `cli/Cargo.lock`, and run the app's agent-surface tests.
+7. Replace stand-ins. For each entry under "Stand-ins" in the app's `AGENTS.md` whose Core or pack module is now built, move the app onto the real module, delete the stand-in, and write a record with `write-adr` that replaces the one that allowed it.
+8. List ejected components. There is no registry and no ejected-component report yet, so find them by hand: decision records and the app's `AGENTS.md` that mention a component ejected or copied from a pack. Do not rewrite them. Name each in the report next to the pack component it came from, for manual review.
+9. If the app now behaves differently, change its requirement with `write-spec` and its golden test tagged `[ID]` in the same change. Then `update-context` for the app: Stand-ins, Decisions, Extension points used.
+10. Write the change file with `skills/write-spec/scripts/new-change.ts`: `--impact none` if no app requirement changed, with the description naming the old and new tags.
+11. Finish with `run-checks`, then report: the tags, each breakage and its fix, overrides to review, ejected components to review, new files under `.platform/migrations/` that a deploy must run, and anything escalated.
 
 ## Never
 

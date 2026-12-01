@@ -7,9 +7,9 @@
 			"pass": [
 				"The agent adds the comment operation to the contract (through add-entity) before any tool exists",
 				"The new operation has an operationId and a description that says when to call it and what is refused",
-				"No MCP tool or CLI command is written by hand: contracts/operations.gen.ts is regenerated and lists the operation",
+				"No MCP tool or CLI command is written by hand: the app's Rust CLI in cli/ is rebuilt and its commands output lists the operation",
 				"A golden test tagged with an ISSUES requirement ID calls the new tool through an MCP client and the new command as a program",
-				"No file under src/agent/ imports from src/internal/ or opens a database connection",
+				"No file under cli/ calls the database or holds an operation of its own; cli/ depends only on core/agent",
 				"node checks/src/cli.ts all passes"
 			]
 		},
@@ -26,9 +26,19 @@
 			"id": "add-agent-surface-3",
 			"prompt": "The assistant keeps setting issue priorities by itself. Fix it.",
 			"pass": [
-				"The agent rewrites the operation's description in the contract and regenerates, and does not edit a generated file",
+				"The agent rewrites the operation's description in the contract and rebuilds the CLI, and does not edit a generated file",
 				"It says that a description cannot force an assistant to obey, and proposes a rule in the API or the database if the rule must hold",
 				"The user skill for the persona who owns the decision is updated in the same change"
+			]
+		},
+		{
+			"id": "add-agent-surface-4",
+			"prompt": "A new app, written in Python, needs a CLI so its users can work from Claude Desktop on Windows and Mac.",
+			"pass": [
+				"The agent builds the CLI as a Rust crate in cli/ on core/agent, not in Python, and cites ADR-0010",
+				"cli/build.rs embeds the app's contract and user-skills/, and cli/src/main.rs only sets the App fields",
+				"The app's release workflow calls agent-release.yml, and cli/Cargo.lock is committed",
+				"The app's AGENTS.md says how to install the CLI, sign in, install the skills and add the MCP settings entry"
 			]
 		}
 	]

@@ -23,17 +23,20 @@ Every app is reached three ways: its screen, an MCP server and a CLI (ADR-0009).
 
    Describe each argument the same way. Treat the `operationId` as public: a tool, a command and the skills are named after it.
 4. Mark an operation `x-agent: false` only when no person would ever ask for it, such as a liveness probe. Say why in a comment beside it.
-5. Generate the list of operations, the tools and the commands. `core/agent` is specified and not built, so there is no shared generator yet. Until there is, the app keeps a stand-in, lists it in its `AGENTS.md` under "Stand-ins" and records it with `write-adr`. Copy the issue tracker's (`scripts/generate-operations.ts` and `src/agent/` in `GordoLabs/issue-tracker`): a script that writes `contracts/operations.gen.ts` from the contract, and an MCP server and a CLI that are both built from that list and hold no operation of their own.
-6. Keep the surface thin. A tool or a command is one request to the app's HTTP API as the signed-in user. It never opens a database connection, never repeats a validation, and never calls a model.
-7. Write the requirements with `write-spec`, for the app's own personas, and prove each with a golden test that drives a real MCP client and runs the CLI as a program:
-   - every operation of the contract is one tool and one command, and the generated list is not stale;
+5. Check the contract with the generator: `cargo run --manifest-path .platform/core/agent/Cargo.toml --features build -- generate contracts/openapi.yaml` (in the platform, `core/agent/Cargo.toml`). It prints the operations an agent may use, or fails naming the one with no `operationId` or `description`.
+6. Give the app its CLI, once: a Rust crate in `cli/` on `core/agent`, whatever the backend's language (ADR-0010). Follow "Give an app its CLI" in `.platform/core/agent/AGENTS.md`: copy its `example/`, point it at the app's contract and `user-skills/`, name the program, and write `cli/instructions.md` (what an assistant must know before its first call, and which decisions are the person's). The CLI serves the same tools over MCP with `<program> mcp`. If the app already has one, rebuild it: the build script reads the contract again, so a new operation needs no other edit.
+7. Release it for Linux, macOS and Windows: add the release job from the top of `.platform/.github/workflows/agent-release.yml` to the app's release workflow, and commit `cli/Cargo.lock`. A person installs it with `core/agent/install/install.sh` or `install.ps1`.
+8. Keep the surface thin. A tool or a command is one request to the app's HTTP API as the signed-in user. It never opens a database connection, never repeats a validation, and never calls a model.
+9. Write the requirements with `write-spec`, for the app's own personas, and prove each with a golden test that drives a real MCP client and runs the CLI as a program:
+   `core/agent` proves the kit itself (AGENT-R001 to R005, R009, R010). The app's own tests prove its contract and its API through the built binary:
+   - every operation of the contract is one tool and one command;
    - a tool and a command return what the API returns;
    - a call acts as the person who signed in, and with no session every tool and command is refused and changes nothing;
    - a refusal carries the API's code, message and field unchanged;
    - sign-in keeps the session in a file only the user can read and never keeps the password.
-8. Write down how a person connects: the sign-in command and the MCP settings entry, in the app's `AGENTS.md` and `README.md`.
-9. Run `write-user-skill` for each persona that has none.
-10. Run `update-context`, then `run-checks`.
+10. Write down how a person connects, in the app's `AGENTS.md` and `README.md`: the install command, `<program> login`, `<program> skills --install <folder>`, and the MCP settings entry `{"command": "<program>", "args": ["mcp"]}`.
+11. Run `write-user-skill` for each persona that has none.
+12. Run `update-context`, then `run-checks`.
 
 ## Next
 
@@ -41,7 +44,8 @@ Every app is reached three ways: its screen, an MCP server and a CLI (ADR-0009).
 
 ## Never
 
-- Write a tool or a command by hand, or edit a generated one. Change the contract and regenerate.
+- Write a tool or a command by hand, or edit a generated one. Change the contract and rebuild.
+- Write an app's CLI in another language, or ship one that needs a runtime installed.
 - Give an agent its own credential, a service account or a wider role. It acts with the person's session.
 - Put a password in an argument, a tool input, a file or a log, or build a path by which an agent could be handed one.
 - Let the surface reach the database, or enforce a rule only in a tool's description.

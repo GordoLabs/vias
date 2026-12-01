@@ -1,0 +1,136 @@
+# Builds an app's CLI (a crate on core/agent) for Linux, macOS and Windows,
+# and attaches the archives and their checksums to a GitHub release
+# (ADR-0010). An app calls it from its own release workflow:
+#
+#   on:
+#     push:
+#       tags: ["v*"]
+#   jobs:
+#     cli:
+#       uses: GordoLabs/vias/.github/workflows/agent-release.yml@<platform tag>
+#       permissions:
+#         contents: write
+#       with:
+#         manifest-path: cli/Cargo.toml
+#         binary: issues
+#         setup: sh scripts/sync-platform.sh
+#
+# `setup` puts the platform in `.platform/`, which the CLI crate depends on
+# by path. The crate's Cargo.lock must be committed: the build is --locked.
+name: agent-release
+
+on:
+  workflow_call:
+    inputs:
+      manifest-path:
+        description: The CLI crate's Cargo.toml, from the repository root.
+        type: string
+        default: cli/Cargo.toml
+      binary:
+        description: The program's name, such as `issues`.
+        type: string
+        required: true
+      setup:
+        description: A command run before building, such as `sh scripts/sync-platform.sh`.
+        type: string
+        default: ""
+      release:
+        description: Attach the archives to the release for this tag. When false, they are workflow artifacts only.
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+            archive: tar.gz
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+            archive: tar.gz
+          - target: x86_64-apple-darwin
+            runner: macos-15
+            archive: tar.gz
+          - target: aarch64-apple-darwin
+            runner: macos-15
+            archive: tar.gz
+          - target: x86_64-pc-windows-msvc
+            runner: windows-2025
+            archive: zip
+    env:
+      # musl-tools installs one compiler, musl-gcc, for the runner's own architecture.
+      CC_x86_64_unknown_linux_musl: musl-gcc
+      CC_aarch64_unknown_linux_musl: musl-gcc
+    steps:
+      - uses: actions/checkout@v5
+      - if: inputs.setup != ''
+        shell: bash
+        run: ${{ inputs.setup }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: contains(matrix.target, 'linux-musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build
+        shell: bash
+        run: cargo build --locked --release --manifest-path "${{ inputs.manifest-path }}" --target ${{ matrix.target }} --target-dir "$RUNNER_TEMP/target"
+      - name: Package
+        id: package
+        shell: bash
+        env:
+          BINARY: ${{ inputs.binary }}
+          TARGET: ${{ matrix.target }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          set -euo pipefail
+          exe=""
+          if [[ "$TARGET" == *windows* ]]; then exe=".exe"; fi
+          built="$RUNNER_TEMP/target/$TARGET/release/$BINARY$exe"
+          # A program that cannot start on its own runner is not released.
+          if [[ "$TARGET" != x86_64-apple-darwin || "$(uname -m)" == x86_64 ]]; then "$built" --version; fi
+          name="$BINARY-${GITHUB_REF_NAME//\//-}-$TARGET"
+          mkdir -p "dist/$name"
+          cp "$built" "dist/$name/"
+          cd dist
+          if [[ "$ARCHIVE" == zip ]]; then
+            7z a -tzip "$name.zip" "$name" >/dev/null
+          else
+            tar -czf "$name.tar.gz" "$name"
+          fi
+          echo "file=dist/$name.$ARCHIVE" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.binary }}-${{ matrix.target }}
+          path: ${{ steps.package.outputs.file }}
+
+  release:
+    needs: build
+    if: inputs.release && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # One checksum file, written in one format: "<sha256>  <archive>".
+          (cd dist && sha256sum -- *.tar.gz *.zip > SHA256SUMS)
+          gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || gh release create "$TAG" --repo "$REPO" --title "$TAG" --notes ""
+          gh release upload "$TAG" --repo "$REPO" --clobber dist/*.tar.gz dist/*.zip dist/SHA256SUMS

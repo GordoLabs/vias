@@ -26,7 +26,7 @@ An organization that wants an existing app does not get a new app. It gets a for
    ```
 
    The script writes:
-   - the module files: `SPEC.md` (front matter `module` and `prefix`, no requirements), `AGENTS.md` (Purpose, Status, The platform, Rules, Extension points, Do not touch, Stand-ins, Decisions), `CLAUDE.md` pointing at it, and empty `personas/`, `contracts/`, `tests/golden/` and `.changes/`;
+   - the module files: `SPEC.md` (front matter `module` and `prefix`, no requirements), `AGENTS.md` (Purpose, Status, The platform, Rules, Extension points, Do not touch, Stand-ins, Decisions), `CLAUDE.md` pointing at it, and empty `personas/`, `contracts/`, `user-skills/`, `tests/golden/` and `.changes/`;
    - the platform pin: `platform.json` naming the platform repository and the latest release tag of the checkout the script ran from, `scripts/sync-platform.sh`, and a `.gitignore` that keeps `.platform/` out;
    - three links into `.platform/`: `checks`, `skills` and `.claude/skills`;
    - `docs/adr/README.md`, the index for the app's own decision records.
@@ -42,7 +42,8 @@ An organization that wants an existing app does not get a new app. It gets a for
 6. Leave out what is not built. There is no template for the language tooling, the CI workflow, the theme or the deploy profile yet, so the script writes none and you do not invent a format. They arrive with their own skills:
    - service code, package manifest and CI, from a language template: `choose-language` (run it next). Until the templates exist, `GordoLabs/issue-tracker` is the worked example to read, not to copy wholesale;
    - theme tokens: `theme-app`;
-   - deploy profile: `deploy`.
+   - deploy profile: `deploy`;
+   - the app's CLI and MCP server, a Rust crate in `cli/` on `core/agent` released for Linux, macOS and Windows: `add-agent-surface`, once the contract has its first operation.
 7. If the app builds on a pack, say which in the Purpose line of its `AGENTS.md`. There is no dependency manifest beyond the platform tag yet, so this line is the only record.
 8. Write the change file, in the new repository. An app with no requirements has no spec impact:
 

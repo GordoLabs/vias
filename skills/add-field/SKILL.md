@@ -1,6 +1,6 @@
 ---
 name: add-field
-description: Add a new attribute to an existing record end to end, through the database, the contract, the API, the UI form and table, and the tests. Uses the owning module's extension table or columns when an app adds a field to a Core or pack entity. Use when a record that already exists needs to hold or show something new.
+description: Add a new attribute to an existing record end to end, through the database, the contract, the API, the UI form and table, the app's CLI and MCP tools, and the tests. Uses the owning module's extension table or columns when an app adds a field to a Core or pack entity. Use when a record that already exists needs to hold or show something new.
 metadata:
   tiers: core, pack, app
   priority: P0
@@ -35,13 +35,15 @@ A field is done when a user can enter it, save it and see it again, and a test p
    - a Playwright test that enters the field on the form and sees it in the table.
 
    In the platform, `pnpm test` runs only the check CLI's tests today, so run these runners yourself with JUnit XML written into `.reports/junit/`. Set each requirement to `active` when its test passes.
-10. Run `update-context`. If the field uses an extension point, note it in the module's `AGENTS.md`.
-11. Finish with `run-checks`.
+10. Make it reachable by an assistant. Describe the property in the contract for an agent (what it means, its allowed values, what `null` means), rebuild the app's CLI (`cargo build --manifest-path cli/Cargo.toml`) so its commands and MCP tools carry it, and update any skill in `user-skills/` whose persona sets or reads it (`write-user-skill`). If the app has no CLI yet, run `add-agent-surface`.
+11. Run `update-context`. If the field uses an extension point, note it in the module's `AGENTS.md`.
+12. Finish with `run-checks`.
 
 ## Never
 
 - Alter a Core or pack table, contract or component from an app change.
 - Store a field in an untyped JSON column to avoid a migration, unless that column is the owner's declared extension point.
 - Add the field to the form without the contract, or to the contract without the column.
+- Add a property an agent may set without a description.
 - Hand-edit generated types, database code or the client.
 - Add a required column to a table with rows in a single migration.
