@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { makeApp } from "../helpers.ts";
+import { run } from "../../../checks/tests/vias.ts";
+import { connect, makeApp } from "../helpers.ts";
 
-const server = resolve(import.meta.dirname, "../../src/server.ts");
 const repoRoot = resolve(import.meta.dirname, "../../..");
 
 const TOOLS = [
@@ -21,14 +19,7 @@ const TOOLS = [
 ];
 
 test("[MCP-R009] a client that starts the server over stdio sees every tool described", async (t) => {
-	const client = new Client({ name: "test", version: "0.0.0" });
-	t.after(() => client.close());
-	await client.connect(
-		new StdioClientTransport({
-			command: process.execPath,
-			args: [server, "--root", repoRoot],
-		}),
-	);
+	const client = await connect(t, repoRoot);
 
 	const { tools } = await client.listTools();
 	assert.deepEqual(
@@ -65,15 +56,7 @@ test("[MCP-R009] a client that starts the server over stdio sees every tool desc
 });
 
 test("[MCP-R009] with no --root the server answers for the directory it was started in", async (t) => {
-	const client = new Client({ name: "test", version: "0.0.0" });
-	t.after(() => client.close());
-	await client.connect(
-		new StdioClientTransport({
-			command: process.execPath,
-			args: [server],
-			cwd: makeApp(),
-		}),
-	);
+	const client = await connect(t, "", { cwd: makeApp(), args: [] });
 
 	const result = await client.callTool({
 		name: "get_spec",
@@ -84,4 +67,17 @@ test("[MCP-R009] with no --root the server answers for the directory it was star
 	};
 	assert.equal(data.module.name, "tracker");
 	assert.equal(data.module.tier, "app");
+});
+
+test("[MCP-R009] a mistaken command line is refused on stderr, leaving stdout to the protocol", () => {
+	for (const args of [
+		["mcp", "--root"],
+		["mcp", "--root", "/no/such/dir"],
+		["mcp", "extra"],
+	]) {
+		const result = run(args);
+		assert.equal(result.code, 2, args.join(" "));
+		assert.equal(result.stdout, "");
+		assert.match(result.stderr, /usage: vias mcp|not a directory/);
+	}
 });

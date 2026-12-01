@@ -55,7 +55,7 @@ The server answers for one repository: this platform repository, or an app's rep
 **Kind:** behavior
 **Status:** active
 
-`run_checks` runs the check CLI on the repository for the commands given, `spec` and `boundaries` when none are given, and returns whether it passed, the error and warning counts, and the same findings the CLI reports for those commands. It accepts only the CLI's own command names and passes nothing else to the CLI. It is the only tool that starts a process.
+`run_checks` runs the checks on the repository for the commands given, `spec` and `boundaries` when none are given, with the same code as `vias check`, and returns whether it passed, the error and warning counts, and the same findings `vias check` reports for those commands. It accepts exactly the command names `vias check` lists, `catalog` and `all` among them, and passes nothing else to the checks. It is the only tool not marked read-only, because `changes` and `drift` run git.
 
 ## Where and how it runs
 
@@ -93,6 +93,6 @@ A skill name or decision record ID is matched against the entries the repository
 **Outcome:** A builder can use the platform from whichever agent harness they already work in.
 **Kind:** behavior
 **Status:** active
-**Why:** ADR-0009
+**Why:** ADR-0001, ADR-0009
 
-`node mcp/src/server.ts` speaks the Model Context Protocol over standard input and output, for the repository named by `--root` or, without it, the directory it was started in. Listing its tools returns each tool's name, a description of what it returns and when to use it, and a JSON Schema for its input. Every tool except `run_checks` is marked read-only.
+`vias mcp` speaks the Model Context Protocol over standard input and output, for the repository named by `--root` or, without it, the directory it was started in. A mistaken command line is refused with exit code 2 and a message on standard error, never on standard output. Listing its tools returns each tool's name, a description of what it returns and when to use it, and a JSON Schema for its input. Every tool except `run_checks` is marked read-only.

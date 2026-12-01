@@ -1,0 +1,20 @@
+# Releases the platform's own CLI, `vias` (the checks and the builder's MCP
+# server), for Linux, macOS and Windows on every platform tag (ADR-0001). An
+# app pins a release's checksums in its `vias.lock` with checks/bin/pin-vias.
+name: vias-release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  vias:
+    uses: ./.github/workflows/agent-release.yml
+    permissions:
+      contents: write
+    with:
+      manifest-path: checks/Cargo.toml
+      binary: vias

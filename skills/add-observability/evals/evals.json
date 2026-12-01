@@ -20,7 +20,7 @@
 				"A metric or span covers the notification job's runs and failures",
 				"An alert rule with a threshold and a duration fires on the failure or absence of notifications",
 				"No metric attribute uses a user ID or an issue ID as its value",
-				"Exactly one new change file exists and node checks/src/cli.ts spec passes"
+				"Exactly one new change file exists and sh checks/bin/vias check spec passes"
 			]
 		},
 		{

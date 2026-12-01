@@ -8,19 +8,20 @@
 		"node": ">=24.2"
 	},
 	"scripts": {
-		"test": "pnpm run test:checks && pnpm run test:catalog && pnpm run test:mcp && pnpm run test:agent && pnpm run test:auth",
-		"test:checks": "mkdir -p .reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/checks.xml \"checks/tests/**/*.test.ts\"",
+		"test": "pnpm run build:vias && pnpm run test:checks && pnpm run test:catalog && pnpm run test:mcp && pnpm run test:agent && pnpm run test:auth",
+		"test:checks": "mkdir -p .reports/junit && node --test --test-timeout=120000 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/checks.xml \"checks/tests/**/*.test.ts\"",
 		"test:catalog": "mkdir -p .reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/catalog.xml \"catalog/tests/**/*.test.ts\"",
 		"test:agent": "mkdir -p .reports/junit && node --test --test-timeout=120000 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/agent.xml \"core/agent/tests/**/*.test.ts\"",
 		"test:auth": "mkdir -p .reports/junit && node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/auth.xml \"core/auth/tests/**/*.test.ts\"",
-		"test:mcp": "mkdir -p .reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/mcp.xml \"mcp/tests/**/*.test.ts\"",
+		"test:mcp": "mkdir -p .reports/junit && node --test --test-timeout=120000 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/mcp.xml \"mcp/tests/**/*.test.ts\"",
 		"db:up": "docker compose -f compose.test.yaml up -d --wait",
 		"db:down": "docker compose -f compose.test.yaml down",
-		"check": "node checks/src/cli.ts all",
-		"check:static": "node checks/src/cli.ts spec boundaries",
+		"check": "sh checks/bin/vias check all",
+		"check:static": "sh checks/bin/vias check spec boundaries",
 		"typecheck": "tsc -p checks && tsc -p skills && tsc -p catalog && tsc -p core/auth && tsc -p mcp && tsc -p core/agent",
 		"lint": "biome check .",
-		"format": "biome check --write ."
+		"format": "biome check --write .",
+		"build:vias": "cargo build --locked --manifest-path checks/Cargo.toml"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",

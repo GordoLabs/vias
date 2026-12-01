@@ -5,7 +5,7 @@ import {
 	asList,
 	asString,
 	parseFrontmatter,
-} from "../../checks/src/frontmatter.ts";
+} from "../../checks/lib/frontmatter.ts";
 
 export const ENTRIES_DIR = "catalog/entries";
 

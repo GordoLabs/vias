@@ -1,12 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { run } from "../../../checks/src/cli.ts";
 import { requirement, spec } from "../../../checks/tests/helpers.ts";
-import { CHECK_COMMANDS } from "../../src/internal/checks.ts";
+import { report, run as vias } from "../../../checks/tests/vias.ts";
 import { ask, connect, makePlatform, refusal } from "../helpers.ts";
 
 function cli(root: string, ...commands: string[]) {
-	return JSON.parse(run([...commands, "--format", "json"], root).stdout);
+	return report(root, ...commands);
+}
+
+/** The commands `vias check` lists in its usage, `all` among them. */
+function cliCommands(): string[] {
+	const usage = vias(["check"]).stdout;
+	const section = usage.slice(
+		usage.indexOf("commands\n"),
+		usage.indexOf("options\n"),
+	);
+	return [...section.matchAll(/^ {2}([a-z]+) /gm)].map((match) => match[1]);
 }
 
 test("[MCP-R005] run_checks gives the same answer as the check CLI", async (t) => {
@@ -57,15 +66,17 @@ test("[MCP-R005] run_checks passes the check CLI its own commands and nothing el
 	const root = makePlatform();
 	const client = await connect(t, root);
 
-	// Every command the tool allows is one the CLI knows: exit code 2 would mean a usage mistake.
-	for (const command of CHECK_COMMANDS) {
-		assert.notEqual(run([command, "--format", "json"], root).code, 2, command);
-	}
+	// The tool offers exactly the commands `vias check` lists, so a new one cannot be left out.
+	const offered = cliCommands();
+	assert.ok(
+		offered.includes("catalog") && offered.includes("all"),
+		offered.join(", "),
+	);
 	const { tools } = await client.listTools();
 	const schema = tools.find((tool) => tool.name === "run_checks");
 	assert.deepEqual(schema?.inputSchema.properties?.commands, {
 		type: "array",
-		items: { type: "string", enum: CHECK_COMMANDS },
+		items: { type: "string", enum: offered },
 		minItems: 1,
 		description: "Which checks to run. Defaults to `spec` and `boundaries`.",
 	});
@@ -79,7 +90,7 @@ test("[MCP-R005] run_checks passes the check CLI its own commands and nothing el
 		[["spec"]],
 	]) {
 		const message = await refusal(client, "run_checks", { commands });
-		assert.match(message, /spec, boundaries, proof, changes, drift, all/);
+		assert.ok(message.includes(offered.join(", ")), message);
 	}
 	assert.match(
 		await refusal(client, "run_checks", { commands: ["spec"], root: "/" }),

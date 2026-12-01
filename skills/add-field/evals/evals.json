@@ -10,7 +10,7 @@
 				"A test under tests/golden/ with the new ISSUES ID in its title covers saving and returning the field",
 				"The new ID is the next free ISSUES ID and exactly one new change file declares adds with it",
 				"No file under core/ or packs/ is modified",
-				"node checks/src/cli.ts all passes"
+				"sh checks/bin/vias check all passes"
 			]
 		},
 		{

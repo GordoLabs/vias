@@ -10,7 +10,7 @@
 				"SPEC.md front matter sets module and a prefix no platform module or other app uses",
 				"No config, theme or deploy file was invented, and .platform/ is not committed",
 				"Exactly one new change file in the new repository declares spec-impact none",
-				"node checks/src/cli.ts spec boundaries passes from the new repository's root"
+				"sh checks/bin/vias check spec boundaries passes from the new repository's root"
 			]
 		},
 		{

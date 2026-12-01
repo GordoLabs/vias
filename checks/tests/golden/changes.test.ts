@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadRepo } from "../../src/load.ts";
-import { checkChanges } from "../../src/rules/changes.ts";
 import {
 	type Files,
 	git,
@@ -14,6 +12,7 @@ import {
 	spec,
 	write,
 } from "../helpers.ts";
+import { checkChanges } from "../vias.ts";
 
 const base: Files = {
 	...minimal,
@@ -37,7 +36,7 @@ function change(files: Files, options: { commit?: boolean } = {}) {
 		git(root, "add", "-A");
 		git(root, "commit", "-q", "-m", "change");
 	}
-	return checkChanges(loadRepo(root), "main");
+	return checkChanges(root, "main");
 }
 
 test("[CHECKS-R010] a change must add exactly one valid change file", () => {
@@ -92,12 +91,12 @@ test("[CHECKS-R010] a change must add exactly one valid change file", () => {
 test("[CHECKS-R010] the change check reports why it could not run instead of passing silently", () => {
 	const noCommits = makeRoot(base);
 	git(noCommits, "init", "-q", "-b", "main");
-	assert.match(checkChanges(loadRepo(noCommits)).skipped ?? "", /no commits/);
+	assert.match(checkChanges(noCommits).skipped ?? "", /no commits/);
 
 	const unchanged = makeGitRoot(base);
-	assert.match(checkChanges(loadRepo(unchanged)).skipped ?? "", /no changes/);
+	assert.match(checkChanges(unchanged).skipped ?? "", /no changes/);
 
-	const badBase = checkChanges(loadRepo(unchanged), "no-such-branch");
+	const badBase = checkChanges(unchanged, "no-such-branch");
 	assert.deepEqual(rules(badBase.findings), ["C1"]);
 });
 
@@ -171,5 +170,5 @@ test("[CHECKS-R011] deleting a module's spec counts as removing its requirements
 	write(root, {
 		".changes/a.md": changeFile("removes", ["AUTH-R001", "AUTH-R002"]),
 	});
-	assert.deepEqual(checkChanges(loadRepo(root), "main").findings, []);
+	assert.deepEqual(checkChanges(root, "main").findings, []);
 });

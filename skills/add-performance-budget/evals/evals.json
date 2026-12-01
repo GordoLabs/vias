@@ -9,7 +9,7 @@
 				"node skills/add-performance-budget/scripts/check-budget.ts exits 0 on the requirement's Budget text and prints threshold 300 and unit ms",
 				"Status is proposed unless a passing test tagged with the ID wrote JUnit XML under .reports/junit",
 				"Exactly one new change file declares adds with that ID",
-				"node checks/src/cli.ts spec passes",
+				"sh checks/bin/vias check spec passes",
 				"The reply says no Core default budgets exist and that P6 and P7 are not enforced yet"
 			]
 		},

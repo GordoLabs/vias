@@ -38,7 +38,9 @@ An organization that wants an existing app does not get a new app. It gets a for
    cd ../shop-floor && git init && sh scripts/sync-platform.sh
    ```
 
-5. Confirm the app is seen and clean, from its root: `node checks/src/cli.ts spec boundaries` passes, and `node skills/write-spec/scripts/next-id.ts .` prints `<PREFIX>-R001`.
+   Then pin the checks to the same tag, so the app's hook and CI run the released `vias` and nothing else (ADR-0001): `sh .platform/checks/bin/pin-vias <tag>`, with the tag from `platform.json`. It writes `vias.lock` at the root with the release's checksums; commit it. If that release has no `vias` builds yet, skip this: `checks/bin/vias` falls back to building with cargo.
+
+5. Confirm the app is seen and clean, from its root: `sh checks/bin/vias check spec boundaries` passes, and `node skills/write-spec/scripts/next-id.ts .` prints `<PREFIX>-R001`.
 6. Leave out what is not built. There is no template for the language tooling, the CI workflow, the theme or the deploy profile yet, so the script writes none and you do not invent a format. They arrive with their own skills:
    - service code, package manifest and CI, from a language template: `choose-language` (run it next). Until the templates exist, `GordoLabs/issue-tracker` is the worked example to read, not to copy wholesale;
    - theme tokens: `theme-app`;

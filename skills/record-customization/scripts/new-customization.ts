@@ -3,7 +3,7 @@
 //   node skills/record-customization/scripts/new-customization.ts <slug> --files <a,b> --why "<reason>" --reapply "<what must survive a merge>" [--requirements <ID,ID>]
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { RECORDS_DIR } from "../../../checks/src/rules/drift.ts";
+import { RECORDS_DIR } from "../../../checks/lib/records.ts";
 
 const [slug, ...rest] = process.argv.slice(2);
 const options: Record<string, string> = {};

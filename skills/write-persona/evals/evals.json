@@ -8,7 +8,7 @@
 				"A file personas/<ID>.md exists with id matching its file name",
 				"confidence is assumed",
 				"Who and Wants lines are present",
-				"node checks/src/cli.ts spec passes"
+				"sh checks/bin/vias check spec passes"
 			]
 		},
 		{

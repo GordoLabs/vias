@@ -1,3 +1,4 @@
 #!/bin/sh
 # Fast static checks. Enable with: git config core.hooksPath .githooks
-exec node checks/src/cli.ts spec boundaries
+# The first run builds `vias` with cargo (ADR-0001); later runs reuse it.
+exec sh checks/bin/vias check spec boundaries

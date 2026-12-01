@@ -1,0 +1,82 @@
+# The platform's own CLI, `vias` (checks/ and mcp/), on every operating system
+# it ships to (ADR-0001): its unit tests and the golden tests on Linux, macOS
+# and Windows, the bootstrap script included, and the binary built and
+# packaged by the same workflow that releases it.
+name: vias
+
+on:
+  pull_request:
+    paths:
+      [
+        "checks/**",
+        "mcp/**",
+        ".githooks/**",
+        ".github/workflows/vias*.yml",
+        ".github/workflows/agent-release.yml",
+      ]
+  push:
+    branches: [main]
+    paths:
+      [
+        "checks/**",
+        "mcp/**",
+        ".githooks/**",
+        ".github/workflows/vias*.yml",
+        ".github/workflows/agent-release.yml",
+      ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vias-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: pnpm install --frozen-lockfile
+      - name: Format, lint and unit tests
+        shell: bash
+        run: |
+          cargo fmt --manifest-path checks/Cargo.toml --all --check
+          cargo clippy --locked --manifest-path checks/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path checks/Cargo.toml
+      # bash on every runner: the bootstrap script is POSIX shell, as the git hook runs it.
+      - name: Golden tests
+        shell: bash
+        run: |
+          mkdir -p .reports/junit
+          node --test --test-timeout=120000 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/checks.xml "checks/tests/**/*.test.ts"
+          node --test --test-timeout=120000 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/mcp.xml "mcp/tests/**/*.test.ts"
+      - name: The static checks through the bootstrap script, as the hook runs them
+        shell: bash
+        run: sh checks/bin/vias check spec boundaries catalog
+
+  # The called workflow's release job asks for contents: write, and GitHub
+  # refuses to start a run whose caller grants less, even when that job is
+  # skipped (release: false).
+  package:
+    uses: ./.github/workflows/agent-release.yml
+    permissions:
+      contents: write
+    with:
+      manifest-path: checks/Cargo.toml
+      binary: vias
+      release: false

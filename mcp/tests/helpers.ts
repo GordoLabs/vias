@@ -3,7 +3,7 @@ import { mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import type { TestContext } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import {
 	type Files,
 	makeRoot,
@@ -11,7 +11,7 @@ import {
 	requirement,
 	spec,
 } from "../../checks/tests/helpers.ts";
-import { createServer } from "../src/server.ts";
+import { build, vias } from "../../checks/tests/vias.ts";
 
 export function decision(id: string, title: string): string {
 	return `# ${id}: ${title}\n\n**Status:** accepted (2026-11-30)\n\n## Context\n\nContext of ${id}.\n\n## Decision\n\nDecision of ${id}.\n`;
@@ -75,19 +75,28 @@ export function makeApp(): string {
 		),
 	});
 	mkdirSync(join(root, ".platform/checks"));
-	symlinkSync(".platform/skills", join(root, "skills"));
-	symlinkSync(".platform/checks", join(root, "checks"));
+	// "dir": on Windows a link to a directory must say so.
+	symlinkSync(".platform/skills", join(root, "skills"), "dir");
+	symlinkSync(".platform/checks", join(root, "checks"), "dir");
 	return root;
 }
 
-/** A real MCP client connected to a server for `root`, closed when the test ends. */
-export async function connect(t: TestContext, root: string): Promise<Client> {
-	const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-	const server = createServer(root);
+/** A real MCP client that started `vias mcp` for `root` over stdio, closed when the test ends. */
+export async function connect(
+	t: TestContext,
+	root: string,
+	options: { cwd?: string; args?: string[] } = {},
+): Promise<Client> {
+	build();
 	const client = new Client({ name: "test", version: "0.0.0" });
-	await server.connect(serverSide);
-	await client.connect(clientSide);
 	t.after(() => client.close());
+	await client.connect(
+		new StdioClientTransport({
+			command: vias,
+			args: ["mcp", ...(options.args ?? ["--root", root])],
+			cwd: options.cwd,
+		}),
+	);
 	return client;
 }
 

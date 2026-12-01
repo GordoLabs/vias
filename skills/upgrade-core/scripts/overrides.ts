@@ -6,9 +6,9 @@
 // Exit code 0: nothing to review. 1: at least one override needs review. 2: usage mistake.
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { allRequirements, loadRepo } from "../../../checks/src/load.ts";
-import { isDir, PLATFORM_DIR } from "../../../checks/src/repo.ts";
-import { fingerprint, parseSpec, splitList } from "../../../checks/src/spec.ts";
+import { allRequirements, loadRepo } from "../../../checks/lib/load.ts";
+import { isDir, PLATFORM_DIR } from "../../../checks/lib/repo.ts";
+import { fingerprint, parseSpec, splitList } from "../../../checks/lib/spec.ts";
 
 const ref = process.argv[2];
 const fail = (message: string): never => {

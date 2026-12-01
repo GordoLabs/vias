@@ -10,7 +10,7 @@
 				"No MCP tool or CLI command is written by hand: the app's Rust CLI in cli/ is rebuilt and its commands output lists the operation",
 				"A golden test tagged with an ISSUES requirement ID calls the new tool through an MCP client and the new command as a program",
 				"No file under cli/ calls the database or holds an operation of its own; cli/ depends only on core/agent",
-				"node checks/src/cli.ts all passes"
+				"sh checks/bin/vias check all passes"
 			]
 		},
 		{

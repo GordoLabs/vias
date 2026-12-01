@@ -37,6 +37,6 @@ That is no longer how people work. A person with Claude, ChatGPT, Codex or Gemin
 - The API cannot tell a request an assistant made from one the person made by hand: both carry the same session. An audit trail that distinguishes them needs the surface to label its requests, and is specified in `core/agent` and not built.
 - A tool's description and a skill can tell an assistant not to decide something for the person. Nothing can prove it obeyed. Rules that must hold are enforced in the API or the database, as before.
 - One generated tool per operation suits an app with tens of operations. An app with hundreds will need grouping or search over tools; revisit then.
-- `mcp/` takes one runtime dependency, the MCP SDK (MIT), pinned to an exact version. ADR-0001 still holds for `checks/`, which keeps none.
+- `mcp/` is now part of the `vias` binary and takes no runtime dependency of its own (ADR-0001); the MCP SDK (MIT) remains a test dependency, pinned to an exact version.
 - Every skill that adds a capability now ends with it reachable by an assistant: `add-entity` and `add-field` cover the description and the generated surfaces, and two skills are added, `add-agent-surface` and `write-user-skill`.
 - Core v0 Stack's "Bring your own agent" now has two halves: the agent that builds, and the agent that works.

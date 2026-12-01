@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asList, parseFrontmatter } from "../src/frontmatter.ts";
-import { parseJUnit } from "../src/junit.ts";
-import { parseBudget, parseSpec } from "../src/spec.ts";
+// The TypeScript library the skill scripts use (checks/lib). The binary's own
+// parsers have their unit tests in checks/src, run by `cargo test`.
+import { asList, parseFrontmatter } from "../lib/frontmatter.ts";
+import { parseBudget, parseSpec } from "../lib/spec.ts";
 
 test("front matter reads scalars, quoted strings and inline lists", () => {
 	const front = parseFrontmatter(
@@ -18,25 +19,6 @@ test("front matter reads scalars, quoted strings and inline lists", () => {
 	assert.equal(front?.bodyLine, 7);
 	assert.deepEqual(asList("A"), ["A"]);
 	assert.equal(parseFrontmatter("no front matter"), undefined);
-});
-
-test("JUnit parsing survives quoted angle brackets, entities and CDATA", () => {
-	const xml = `<testsuite>
-		<testcase name="[A-R001] a &gt; b &amp; &quot;c&quot;" file='x > y.ts'/>
-		<testcase name="[A-R002] [B-C-R010] two tags"><system-out><![CDATA[<failure> </testcase>]]></system-out></testcase>
-		<testcase name="broken"><error message="boom"/></testcase>
-		<testcases name="not a testcase"/>
-	</testsuite>`;
-	const cases = parseJUnit(xml, "r.xml");
-	assert.deepEqual(
-		cases.map((item) => [item.name, item.status, item.tags]),
-		[
-			['[A-R001] a > b & "c"', "passed", ["A-R001"]],
-			["[A-R002] [B-C-R010] two tags", "passed", ["A-R002", "B-C-R010"]],
-			["broken", "failed", []],
-		],
-	);
-	assert.equal(cases[0].file, "x > y.ts");
 });
 
 test("a spec ignores fenced examples and joins wrapped field lines", () => {

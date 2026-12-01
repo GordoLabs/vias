@@ -1,5 +1,5 @@
 // Works out what the sync should do, from the catalog and what GitHub says now. Reads only; changes nothing.
-import { parseFrontmatter } from "../../checks/src/frontmatter.ts";
+import { parseFrontmatter } from "../../checks/lib/frontmatter.ts";
 import { type Entry, slug, upstreamStatus, versionOf } from "./entries.ts";
 import {
 	api,

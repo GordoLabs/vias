@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkBoundaries } from "../../src/rules/boundaries.ts";
 import { type Files, makeRepo, rules, spec } from "../helpers.ts";
+import { checkBoundaries } from "../vias.ts";
 
 const layout: Files = {
 	"core/auth/SPEC.md": spec("AUTH"),

@@ -99,7 +99,7 @@ The catalog (`catalog/entries/`, ADR-0008) lists every repository the stack is b
 ## Conventions
 
 - **One job each.** Bigger tasks chain skills.
-- **Scripts over prose.** A mechanical step calls a script, run with `node` from the repository root. Scripts use the Node standard library and the check CLI's parsers only, and `pnpm typecheck` covers them.
+- **Scripts over prose.** A mechanical step calls a script, run with `node` from the repository root. Scripts use the Node standard library and the parsers in `checks/lib` only, and `pnpm typecheck` covers them.
 - **Every skill ends with `run-checks`**, except `orient`, `place-change` and `choose-integration-pattern`, which change no files.
 - **Every skill declares its tiers** in `metadata.tiers`. No check enforces the list yet.
 - **Every skill has evals**: example tasks with pass conditions, in `evals/evals.json`. There is no harness to run them yet, so no skill has been evaluated against any agent.

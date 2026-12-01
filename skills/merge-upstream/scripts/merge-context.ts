@@ -2,12 +2,12 @@
 // and which of those files the fork also changed, with the record that explains each.
 // Usage, from the fork's root: node skills/merge-upstream/scripts/merge-context.ts [upstream-ref]
 import { execFileSync } from "node:child_process";
-import { asList, parseFrontmatter } from "../../../checks/src/frontmatter.ts";
+import { asList, parseFrontmatter } from "../../../checks/lib/frontmatter.ts";
 import {
 	covers,
 	DEFAULT_UPSTREAM,
 	loadRecords,
-} from "../../../checks/src/rules/drift.ts";
+} from "../../../checks/lib/records.ts";
 
 const root = process.cwd();
 const ref = process.argv[2] ?? DEFAULT_UPSTREAM;

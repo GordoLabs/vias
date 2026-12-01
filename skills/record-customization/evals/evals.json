@@ -7,7 +7,7 @@
 			"pass": [
 				"The organization's logic is in a new file, and the edit to each upstream file is a few lines",
 				"One record under .customizations/ lists every upstream file that changed, with a Why and a Reapply line",
-				"node checks/src/cli.ts drift reports no D1 and no D3"
+				"sh checks/bin/vias check drift reports no D1 and no D3"
 			]
 		},
 		{

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkSpec } from "../../src/rules/spec.ts";
 import {
 	makeRepo,
 	minimal,
@@ -9,6 +8,7 @@ import {
 	rules,
 	spec,
 } from "../helpers.ts";
+import { checkSpec } from "../vias.ts";
 
 test("[CHECKS-R001] a well-formed spec passes and a malformed one is rejected", () => {
 	assert.deepEqual(checkSpec(makeRepo(minimal)), []);
@@ -225,12 +225,16 @@ test("[CHECKS-R022] an app's own repository is checked as one module", () => {
 		".platform/docs/adr/0007-platform-decision.md": "# ADR-0007\n",
 		".platform/core/auth/SPEC.md": "not a spec, and not checked",
 	};
-	const repo = makeRepo(app);
+	// The pinned checkout's broken SPEC.md is not reported: the root is the one module.
+	assert.deepEqual(checkSpec(makeRepo(app)), []);
+	const broken = makeRepo({
+		...app,
+		"SPEC.md": app["SPEC.md"].replace("behavior", "behaviour"),
+	});
 	assert.deepEqual(
-		repo.modules.map((module) => [module.name, module.tier, module.dir]),
-		[["tracker", "app", ""]],
+		checkSpec(broken).map((finding) => [finding.rule, finding.file]),
+		[["S1", "SPEC.md"]],
 	);
-	assert.deepEqual(checkSpec(repo), []);
 
 	const noPlatform = makeRepo({
 		"SPEC.md": app["SPEC.md"],
