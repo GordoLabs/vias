@@ -49,8 +49,13 @@ jobs:
           mkdir -p .reports/junit
           node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/agent.xml "core/agent/tests/**/*.test.ts"
 
+  # The called workflow's release job asks for contents: write, and GitHub
+  # refuses to start a run whose caller grants less, even when that job is
+  # skipped (release: false).
   package:
     uses: ./.github/workflows/agent-release.yml
+    permissions:
+      contents: write
     with:
       manifest-path: core/agent/example/Cargo.toml
       binary: notes
