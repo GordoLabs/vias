@@ -14,7 +14,7 @@ An organization that wants an existing app does not get a new app. It gets a for
 
 ## Steps
 
-1. Check the system is new. List the app repositories in the GitHub organization (`gh repo list GordoLabs`) and read the purpose line of each one's `AGENTS.md`. If one already covers the request, stop: the work is a change in that repository (`place-change` there), or a fork of it for an organization.
+1. Check the system is new. List the `app` entries in the platform's catalog (`grep -l "kind: app" .platform/catalog/entries/*.md`, or `catalog/entries/` in the platform) and the app repositories in the GitHub organization (`gh repo list GordoLabs`). Read the purpose line of each one's `AGENTS.md`. If one already covers the request, stop: the work is a change in that repository (`place-change` there), or a fork of it for an organization.
 2. Choose three things:
    - **Name:** lower-case words joined by hyphens, naming the system (`shop-floor`, `issue-tracker`). It becomes the repository and the module name, so it does not change later.
    - **Prefix:** upper-case letters, digits and hyphens, short, for requirement IDs (`SHOP` gives `SHOP-R001`). It must not be used by a platform module, by another app, or by an ID in `spec/retired-ids.txt`. The script checks the platform only: check the other apps' `SPEC.md` front matter yourself.
@@ -52,6 +52,7 @@ An organization that wants an existing app does not get a new app. It gets a for
    ```
 
 9. Finish with `run-checks`, then commit. Creating the repository on GitHub and pushing is the person's call: ask before doing either.
+10. Once the repository exists on GitHub, add the app to the platform's catalog with `add-to-catalog`. It is a separate change in the platform repository, not an edit under `.platform/`. An app missing from the catalog is one organizations and agents cannot find.
 
 ## Next
 
@@ -65,3 +66,4 @@ An organization that wants an existing app does not get a new app. It gets a for
 - Hand-write config, theme or deploy files in a format no skill or template defines.
 - Add a requirement as `active` in the scaffolding change. Nothing is built yet.
 - Commit `.platform/`. It is a checkout of the pinned tag, not part of the app.
+- Leave a published app out of the catalog.

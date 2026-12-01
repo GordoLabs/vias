@@ -25,40 +25,48 @@ The catalog holds one file per entry under `catalog/entries/`. Each of our repos
 **Persona:** CONTRIBUTOR
 **Outcome:** A contributor finds out that an entry is incomplete when they add it, not when the sync trips over it.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0008
 
-An entry missing its ID, kind, origin, repository, pin, license or access is an error. So is an unknown value in a closed field, an ID used by a second entry, or an open source entry without a relationship. The check reads only the files and makes no network call.
+An entry missing its `id`, `kind`, `origin`, `repository`, `pin`, `license` or `access` is an error [E1]. So is:
+
+- an `id` that differs from the file name, or that a second entry uses;
+- an unknown value in a closed field (`kind`, `origin`, `relationship`, `agreement`, `cla-signed`, `bot-sign-off`, `automated`);
+- an open source entry without a `relationship`, or one of ours with a `relationship`;
+- a `contribute` or `fork` entry without a `fork` repository;
+- a `why` that names a decision record that is not in `docs/adr`.
+
+The check reads only the files and makes no network call.
 
 ### CATALOG-R003: Every entry is pinned to a tag or a commit
 
 **Persona:** FORK-OWNER
 **Outcome:** A fork owner builds the same thing every time from what the catalog names.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0005, ADR-0008
 
-An entry pinned to a branch, or to no ref at all, is an error.
+A pin that is neither a full 40-character commit hash nor a version tag is an error [E2]. A version tag is a name that contains a version number, such as `v1.7.29`, `better-auth@1.7.29` or `REL_16_4`. A branch name such as `main` is not a version tag.
 
 ### CATALOG-R004: Every entry states who may read it
 
 **Persona:** FORK-OWNER
 **Outcome:** A fork owner can tell which repositories their organization may read, and which need a grant.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0008
 
-An entry's access is `public` or `granted`. No entry names an organization.
+An entry whose `access` is anything but `public` or `granted` is an error [E3].
 
 ### CATALOG-R005: A license outside the allow-list needs a decision record
 
 **Persona:** REVIEWER
 **Outcome:** A reviewer never finds a copyleft or unknown license in the stack that nobody decided to accept.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0007, ADR-0008
 
-An entry's license is an SPDX identifier. One not on the allow-list (MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PostgreSQL, and our own FSL-1.1-ALv2) is an error unless the entry links a decision record that accepts it.
+An entry whose `license` is not on the allow-list is an error unless its `why` names a decision record [E4]. The allow-list is MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PostgreSQL and our own FSL-1.1-ALv2.
 
 ## Changing open source projects
 
@@ -67,10 +75,10 @@ An entry's license is an SPDX identifier. One not on the allow-list (MIT, BSD-2-
 **Persona:** REVIEWER
 **Outcome:** A reviewer can see why we keep a fork of a project instead of sending our changes upstream.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0008
 
-An entry with relationship `fork` without a linked decision record that gives the reason is an error.
+An entry with relationship `fork` whose `why` names no decision record is an error [E5].
 
 ### CATALOG-R007: Every open source project we change has one public fork
 

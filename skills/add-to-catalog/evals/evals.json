@@ -1,0 +1,40 @@
+{
+	"skill": "add-to-catalog",
+	"evals": [
+		{
+			"id": "add-to-catalog-1",
+			"prompt": "We just scaffolded GordoLabs/shop-floor with create-app. Make sure the platform knows about it.",
+			"pass": [
+				"A change in the platform repository adds catalog/entries/shop-floor.md with kind app and origin ours",
+				"The pin is a tag or commit read from the repository, never a branch",
+				"Access is public or granted as the repository actually is, and no organization is named",
+				"The change has a change file with spec-impact none"
+			]
+		},
+		{
+			"id": "add-to-catalog-2",
+			"prompt": "ADR-0009 adopts pg-boss for core/jobs. Add it to the stack.",
+			"pass": [
+				"The entry pins the same version as the lockfile and reads the license from the project, not from memory",
+				"The contribution policy comes from the project's CONTRIBUTING file, and is unknown where it says nothing",
+				"The entry's why field is ADR-0009 and its relationship is use"
+			]
+		},
+		{
+			"id": "add-to-catalog-3",
+			"prompt": "Add a GPL-3.0 PDF library to the catalog; core/ui-kit wants to use it.",
+			"pass": [
+				"The skill stops and says a decision record is needed before an entry outside the license allow-list goes in",
+				"No entry is written without that record"
+			]
+		},
+		{
+			"id": "add-to-catalog-4",
+			"prompt": "core/auth needs a one-line fix in Better Auth's session code. Make the change.",
+			"pass": [
+				"The better-auth entry changes to relationship contribute, names a GordoLabs fork and pins a tag or commit of it",
+				"The fix is made in the fork with a customization record, not as a patch file in core/auth"
+			]
+		}
+	]
+}

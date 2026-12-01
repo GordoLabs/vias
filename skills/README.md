@@ -4,7 +4,7 @@ Agent Skills in the open format: one folder per skill, holding a `SKILL.md`, opt
 
 They run in two kinds of repository. In the platform (this one) they work on Core, packs and the tooling. In an app's repository, and in an organization's fork of one, `skills/` and `checks/` are links into `.platform/`, the checkout of the platform tag the app pins, so every command a skill names runs from that repository's root unchanged. A skill's `metadata.tiers` says where it applies: `core`, `pack` and `tool` are the platform, `app` is an app's repository, `fork` is an organization's fork.
 
-All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of an app (ADR-0005) and two for agent surfaces (ADR-0009). The usual chain is `orient`, `place-change`, `write-spec`, the build skill, `update-context`, `run-checks`.
+All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of an app (ADR-0005) and two for agent surfaces (ADR-0009) and one for the catalog (ADR-0008). The usual chain is `orient`, `place-change`, `write-spec`, the build skill, `update-context`, `run-checks`.
 
 ## Orientation and placement
 
@@ -69,6 +69,14 @@ Every app is reached through its screen, an MCP server and a CLI, and its users 
 | [write-user-skill](write-user-skill/SKILL.md)     | A persona of an app has no skill for their own assistant           |        |
 
 These two build what users' assistants use. The skills in this folder are for builders; an app keeps its users' skills in `user-skills/`. A builder's own agent can also read specs, decision records, personas and these skills, and run the checks, through the platform's MCP server (`mcp/AGENTS.md`).
+
+## Catalog
+
+| Skill                                   | Use it                                                          | Script |
+| --------------------------------------- | --------------------------------------------------------------- | ------ |
+| [add-to-catalog](add-to-catalog/SKILL.md) | A repository joins, changes in or leaves the stack             |        |
+
+The catalog (`catalog/entries/`, ADR-0008) lists every repository the stack is built from. `create-app`, `write-adr` and `place-change` each say when to run this skill.
 
 ## Connectors, deploy and operate
 
