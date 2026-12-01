@@ -91,7 +91,7 @@ test("[CHECKS-R023] an app runs the checks from the released binary it pins, and
 	);
 
 	const ran = sh("vias", ["check", "spec"], app, env);
-	assert.equal(ran.code, 0, ran.stderr);
+	assert.equal(ran.code, 0, `${ran.stdout}${ran.stderr}`);
 	assert.match(ran.stdout, /^pass: 0 error\(s\)/m);
 	assert.match(ran.stderr, /downloading vias-v9\.9\.9/);
 	const cached = sh("vias", ["check", "spec"], app, env);

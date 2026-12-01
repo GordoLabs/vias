@@ -73,7 +73,8 @@ if [ -f "$lock" ]; then
     fi
     if [ "$archive" = zip ]; then
       if command -v unzip >/dev/null 2>&1; then
-        unzip -q "$work/$name.zip" -d "$work"
+        # Exit status 1 is a warning, such as a zip written with backslashes.
+        unzip -q "$work/$name.zip" -d "$work" || [ $? -eq 1 ]
       else
         powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '$(cygpath -w "$work/$name.zip")' -DestinationPath '$(cygpath -w "$work")'"
       fi
