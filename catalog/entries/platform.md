@@ -3,7 +3,7 @@ id: platform
 kind: platform
 origin: ours
 repository: https://github.com/GordoLabs/vias
-pin: v0.4.0
+pin: v0.5.0
 license: FSL-1.1-ALv2
 access: public
 why: [ADR-0005, ADR-0007]
