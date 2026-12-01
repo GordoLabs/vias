@@ -8,7 +8,7 @@ metadata:
 
 # Compose a screen
 
-A screen arranges components that exist and reads data through hooks that exist. It adds no new reusable component and no new API.
+A screen arranges components that exist and reads data through hooks that exist. It adds no new reusable component and no new API. It is one of three ways into an app: whatever the screen lets a person do must already be an operation in the contract, so their assistant can do it too through the MCP server and the CLI (ADR-0009). A screen never holds a capability of its own.
 
 ## Steps
 

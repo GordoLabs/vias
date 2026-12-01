@@ -1,0 +1,12 @@
+{
+	"name": "@vias/mcp",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"bin": {
+		"vias-mcp": "./src/server.ts"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "1.32.2"
+	}
+}
