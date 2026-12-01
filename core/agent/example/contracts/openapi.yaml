@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: Notes
+  version: 0.1.0
+  description: A small example app for the core/agent golden tests.
+paths:
+  /healthz:
+    get:
+      operationId: health
+      summary: Liveness
+      description: Says whether the service is up. For monitoring, not for people or their agents.
+      x-agent: false
+      responses:
+        "200":
+          description: Up.
+  /api/notes:
+    get:
+      operationId: listNotes
+      summary: My notes, newest first (NOTES-R001)
+      description: >-
+        Returns every note the signed-in user wrote, newest first, with its id
+        and title. Use it to find a note's id from its title.
+      responses:
+        "200":
+          description: The notes.
+    post:
+      operationId: createNote
+      summary: Write a note (NOTES-R002)
+      description: >-
+        Saves a new note, written by the signed-in user, and returns it with its
+        id. A title is required and at most 80 characters.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewNote"
+      responses:
+        "201":
+          description: The saved note.
+  /api/notes/{id}:
+    get:
+      operationId: getNote
+      summary: One note
+      description: Returns one note by its id, from listNotes. Never guess an id.
+      parameters:
+        - $ref: "#/components/parameters/NoteId"
+      responses:
+        "200":
+          description: The note.
+  /api/notes/{id}/pinned:
+    put:
+      operationId: setPinned
+      summary: Pin or unpin a note
+      description: >-
+        Pins a note to the top of the list, or unpins it. Pinning is the
+        person's decision: call it only when they asked.
+      parameters:
+        - $ref: "#/components/parameters/NoteId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pinned]
+              properties:
+                pinned:
+                  type: boolean
+                  description: true to pin, false to unpin.
+      responses:
+        "200":
+          description: The note.
+components:
+  parameters:
+    NoteId:
+      name: id
+      in: path
+      required: true
+      description: The note's id, from listNotes.
+      schema:
+        type: integer
+  schemas:
+    NewNote:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          description: A short title that names the note.
+        body:
+          type: string
+        color:
+          type: string
+          enum: [yellow, blue, green]

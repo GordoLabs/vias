@@ -1,0 +1,12 @@
+{
+	"name": "@vias/agent",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "cargo build --manifest-path Cargo.toml --workspace --features build"
+	},
+	"devDependencies": {
+		"@modelcontextprotocol/sdk": "1.32.2"
+	}
+}

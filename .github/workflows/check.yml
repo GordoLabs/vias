@@ -38,6 +38,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      # core/agent's golden tests build its Rust binaries (ADR-0010).
       - run: pnpm install --frozen-lockfile
       - name: Format and lint
         run: pnpm lint

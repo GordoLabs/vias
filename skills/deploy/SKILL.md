@@ -34,8 +34,9 @@ The same images run on every target. Only the Compose profile and the encrypted 
 9. For any host that is not the laptop you are working on: stop and ask the user for a go-ahead that names that host. State the profile, the image tags and the migrations that will run. Deploy only after a yes for that host, then confirm every service is healthy and report the image tags that are running.
 10. Record what is not the design default (a host-specific service, a different orchestrator, a secret store other than SOPS) with `write-adr`.
 11. Write the change file with `skills/write-spec/scripts/new-change.ts`, listing the health requirement under `--impact adds`, or `--impact none` when only the profile changed.
-12. Run `update-context`: the app's `AGENTS.md` names the Compose file, the profiles, the secrets files and the command that deploys each target.
-13. Finish with `run-checks`.
+12. Release the app's CLI with the same version as the services it calls. It is not deployed to a host: the release workflow (`agent-release.yml`, see `add-agent-surface`) attaches it to the app's GitHub release for Linux, macOS and Windows, and people install it from there. Tell users the address to sign in to (`<program> login --url <address>`).
+13. Run `update-context`: the app's `AGENTS.md` names the Compose file, the profiles, the secrets files and the command that deploys each target.
+14. Finish with `run-checks`.
 
 ## Next
 

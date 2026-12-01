@@ -6,7 +6,7 @@ The platform repository: Core, packs and the tooling around them. Each app lives
 
 | Path                   | What lives there                                                                                    |
 | ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `core/<module>`        | Core modules: `auth`, `data`, `jobs`, `ui-kit`, `connectors-sdk`, `agent`. One thin kit per backend language |
+| `core/<module>`        | Core modules: `auth`, `data`, `jobs`, `ui-kit`, `connectors-sdk`, `agent`. One thin kit per backend language, except `agent`, which is one Rust crate (ADR-0010) |
 | `packs/<pack>`         | Shared packs: industry, niche and cross-industry. Packs may depend on packs. First: `internal-ops`  |
 | `templates/`           | One service template per backend language: TypeScript, Python, Java, Go                             |
 | `migrations/`          | Plain SQL migrations for Core and packs. An app keeps its own in its `migrations/` directory        |
@@ -31,6 +31,7 @@ Every module has a `SPEC.md` (what it must achieve), an `AGENTS.md` (purpose, ru
 5. **Decisions are recorded.** A choice that departs from a default or from the design goes in `docs/adr/`.
 6. **Every app is AI-native.** What a person can do on an app's screen, their own AI assistant can do through the app's MCP server and CLI, both generated from its contract and acting as the signed-in user. An app's users get skills in `user-skills/` (ADR-0009).
 7. **The stack is catalogued.** A repository that joins the stack, changes pin or relationship, or leaves it, gets its `catalog/entries/` change in the same piece of work (`add-to-catalog`, ADR-0008). That covers a new app, an open source project a decision adopts, and our first change to an open source project.
+8. **CLIs ship as Rust binaries.** A CLI for an app's users is built on `core/agent` and released for Linux, macOS and Windows (ADR-0010). The check CLI and `mcp/` stay on Node until they move together.
 
 The formats for requirements, test tags, change files and personas are in `checks/AGENTS.md`.
 
@@ -41,7 +42,7 @@ pnpm install    # once: TypeScript, Biome and the MCP SDK
 pnpm lint       # format and lint
 pnpm typecheck
 pnpm db:up      # a throwaway Postgres for the Core tests (needs Docker)
-pnpm test       # writes JUnit reports to .reports/junit
+pnpm test       # writes JUnit reports to .reports/junit; core/agent's tests need cargo (Rust 1.87+)
 pnpm check      # spec, boundaries, proof, changes, drift, catalog
 ```
 
@@ -49,7 +50,7 @@ pnpm check      # spec, boundaries, proof, changes, drift, catalog
 
 ## Not built yet
 
-`checks/` is built, and `skills/` holds the 27 P0 skills, two for forks, two for agent surfaces and `add-to-catalog` (`skills/README.md` lists them, and says which steps are by hand until the module they script exists). `core/auth` has its TypeScript kit and a basic built-in authenticator, email and password on Better Auth (ADR-0006); provider connectors, roles and the other languages' kits are not built. `mcp/` is a stdio MCP server for builders (`node mcp/src/server.ts [--root <dir>]`) with nine tools; the component catalog, contracts search and a remote transport are not built. `core/agent`, which gives every app its MCP server and CLI from its contract, has a spec of proposed requirements (ADR-0009) and nothing built: the issue tracker carries a working stand-in. Everything else is a placeholder with an empty spec: the other Core modules, the pack, the templates and the builder. `catalog/` has its entries, their check (`node checks/src/cli.ts catalog`) and the sync's planner and pin bumps (`node catalog/src/cli.ts plan`, ADR-0008). The sync's agent jobs are not built. Until the rest of Core exists, the issue tracker carries its own row-level security and telemetry as stand-ins, and its identity stand-in until it adopts `core/auth` (ADR-0004, in its repository).
+`checks/` is built, and `skills/` holds the 27 P0 skills, two for forks, two for agent surfaces and `add-to-catalog` (`skills/README.md` lists them, and says which steps are by hand until the module they script exists). `core/auth` has its TypeScript kit and a basic built-in authenticator, email and password on Better Auth (ADR-0006); provider connectors, roles and the other languages' kits are not built. `mcp/` is a stdio MCP server for builders (`node mcp/src/server.ts [--root <dir>]`) with nine tools; the component catalog, contracts search and a remote transport are not built. `core/agent` is a Rust crate that gives every app its CLI and local MCP server from its contract, with a reusable release workflow for Linux, macOS and Windows and install scripts (ADR-0009, ADR-0010); the remote transport, the audit label's recording and the user-skill check are not built, and the issue tracker still runs its TypeScript stand-in until it moves onto the crate. Everything else is a placeholder with an empty spec: the other Core modules, the pack, the templates and the builder. `catalog/` has its entries, their check (`node checks/src/cli.ts catalog`) and the sync's planner and pin bumps (`node catalog/src/cli.ts plan`, ADR-0008). The sync's agent jobs are not built. Until the rest of Core exists, the issue tracker carries its own row-level security and telemetry as stand-ins, and its identity stand-in until it adopts `core/auth` (ADR-0004, in its repository).
 
 The parts that keep a fork mergeable are built: customization records, the `drift` check, and the `record-customization` and `merge-upstream` skills. The skills are worded for both kinds of repository: this one, and an app's own, where `skills/` and `checks/` are links into `.platform/`. `create-app` scaffolds a new app's repository with its platform pin; the language tooling and CI still come by hand until the templates exist. Not done yet: the check CLI still accepts a `tenants/` tier that nothing uses. Releases are git tags (`v0.4.0` is the latest an app pins).
 

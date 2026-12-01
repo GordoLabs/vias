@@ -1,0 +1,43 @@
+[package]
+name = "vias-agent"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+license-file = "../../LICENSE.md"
+description = "Gives an app its CLI and local MCP server, generated from its OpenAPI contract (ADR-0009, ADR-0010)."
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+# `vias-agent generate <contract>`: checks a contract and prints the
+# operations an agent may use, in any language's repository.
+[[bin]]
+name = "vias-agent"
+path = "src/main.rs"
+required-features = ["build"]
+
+[features]
+default = []
+# The generator: an app's build script reads its contract with it. The
+# binary an app ships never parses YAML.
+build = ["dep:serde_norway"]
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+# rustls, not OpenSSL, so one build runs on every Linux and on Windows with
+# nothing installed. native-certs trusts the system's roots, so an app
+# behind an organization's own CA is reachable.
+ureq = { version = "2", default-features = false, features = ["tls", "native-certs"] }
+url = "2"
+rpassword = "7"
+serde_norway = { version = "0.9", optional = true }
+
+[workspace]
+members = ["example"]
+resolver = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

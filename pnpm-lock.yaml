@@ -20,6 +20,12 @@ importers:
 
   checks: {}
 
+  core/agent:
+    devDependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(zod@4.6.7)
+
   core/auth:
     dependencies:
       better-auth:

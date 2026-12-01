@@ -1,5 +1,5 @@
 // Scaffolds a new app's repository: the module files (SPEC.md, AGENTS.md, CLAUDE.md, personas/,
-// contracts/, tests/golden/), the platform pin (platform.json, scripts/sync-platform.sh) and the
+// contracts/, user-skills/, tests/golden/), the platform pin (platform.json, scripts/sync-platform.sh) and the
 // links that make the check CLI and the skills run from the new repository's root.
 // Usage, from a checkout of the platform or from any app's repository:
 //   node skills/create-app/scripts/new-app.ts <directory> <PREFIX> "<purpose sentence>"
@@ -127,6 +127,7 @@ None yet.
 	"CLAUDE.md": "@AGENTS.md\n",
 	"personas/.gitkeep": "",
 	"contracts/.gitkeep": "",
+	"user-skills/.gitkeep": "",
 	"tests/golden/.gitkeep": "",
 	".changes/.gitkeep": "",
 	"docs/adr/README.md": `# Decision records
