@@ -154,7 +154,7 @@ pub fn check_boundaries(repo: &Repo) -> Vec<Finding> {
         }
     }
     // Longest name first, so `@org/a-b` wins over `@org/a`.
-    context.packages.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+    context.packages.sort_by_key(|(name, _)| std::cmp::Reverse(name.len()));
 
     for file in &files {
         let (Some(language), Some(source)) = (language(file), module_at(file, &modules)) else { continue };
