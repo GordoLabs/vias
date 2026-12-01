@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p .reports/junit
-          node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/agent.xml "core/agent/tests/**/*.test.ts"
+          node --test --test-timeout=120000 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/agent.xml "core/agent/tests/**/*.test.ts"
 
   # The called workflow's release job asks for contents: write, and GitHub
   # refuses to start a run whose caller grants less, even when that job is

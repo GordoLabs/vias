@@ -283,6 +283,9 @@ export function run(
 			stderr += chunk;
 		});
 		child.on("error", failed);
+		// A command that refuses at once may exit before reading its input;
+		// writing to it then fails with EPIPE, which is not the test's concern.
+		child.stdin.on("error", () => {});
 		child.on("close", (code) =>
 			done({
 				code,
