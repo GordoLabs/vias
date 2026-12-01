@@ -4,7 +4,7 @@ Agent Skills in the open format: one folder per skill, holding a `SKILL.md`, opt
 
 They run in two kinds of repository. In the platform (this one) they work on Core, packs and the tooling. In an app's repository, and in an organization's fork of one, `skills/` and `checks/` are links into `.platform/`, the checkout of the platform tag the app pins, so every command a skill names runs from that repository's root unchanged. A skill's `metadata.tiers` says where it applies: `core`, `pack` and `tool` are the platform, `app` is an app's repository, `fork` is an organization's fork.
 
-All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of an app (ADR-0005) and one for the catalog (ADR-0008). The usual chain is `orient`, `place-change`, `write-spec`, the build skill, `update-context`, `run-checks`.
+All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of an app (ADR-0005) and two for agent surfaces (ADR-0009) and one for the catalog (ADR-0008). The usual chain is `orient`, `place-change`, `write-spec`, the build skill, `update-context`, `run-checks`.
 
 ## Orientation and placement
 
@@ -59,6 +59,17 @@ All 27 P0 skills from Skills v0 are here, plus two for an organization's fork of
 
 A fork is a repository with a `.customizations/` directory. `place-change` lists the layers to try before editing an upstream file, and the `drift` check (D1 to D3) reports edits that have no record. A fork gets the check CLI and both skills the way the app does, from the platform tag pinned in `platform.json`.
 
+## Agent surfaces
+
+Every app is reached through its screen, an MCP server and a CLI, and its users get skills of their own (ADR-0009).
+
+| Skill                                             | Use it                                                             | Script |
+| ------------------------------------------------- | ------------------------------------------------------------------ | ------ |
+| [add-agent-surface](add-agent-surface/SKILL.md)   | An app's operations must be usable from a person's AI assistant    |        |
+| [write-user-skill](write-user-skill/SKILL.md)     | A persona of an app has no skill for their own assistant           |        |
+
+These two build what users' assistants use. The skills in this folder are for builders; an app keeps its users' skills in `user-skills/`. A builder's own agent can also read specs, decision records, personas and these skills, and run the checks, through the platform's MCP server (`mcp/AGENTS.md`).
+
 ## Catalog
 
 | Skill                                   | Use it                                                          | Script |
@@ -104,6 +115,7 @@ The Core modules, the pack and the templates are placeholders, so 20 of these sk
 - The templates: `choose-language`, `deploy`, `add-observability`, and the language tooling and CI that `create-app` leaves out.
 - `core/connectors-sdk`: `import-from-saas`.
 - The measured-performance check (P6): `add-performance-budget`.
+- `core/agent`: `add-agent-surface`, and the check behind `write-user-skill`. The issue tracker's stand-in is the working example.
 
 One gap touches most of them: in the platform, `pnpm test` runs only the check CLI's tests, so each skill tells the agent to run a Core or pack module's own runner with JUnit XML written into `.reports/junit/`.
 

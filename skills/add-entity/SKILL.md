@@ -23,7 +23,7 @@ The table and the contract are written by hand. Everything between them is gener
    In `-- migrate:up`, create the table in plain SQL. In `-- migrate:down`, drop it. A new table holds no data, so one migration is enough. Any change to a table that already exists goes through `safe-migration`.
 4. Add row-level security in the same migration: `ALTER TABLE <table> ENABLE ROW LEVEL SECURITY`, then one `CREATE POLICY` per access rule from step 2. A table with row-level security on and no policy denies every row, which is the right starting point. The conventions a policy relies on (how it learns the current user and their roles, the columns every table carries) belong to `core/data` and `core/auth`, which are not built. Until they are, an app keeps a stand-in under its `internal/`, lists it in its `AGENTS.md` and records it with `write-adr`.
 5. Dry-run the migration against a scratch database: up, rollback, up, as in `safe-migration` step 7.
-6. Write the contract. Add the record's JSON Schema and one OpenAPI operation per route to the module's OpenAPI document under `contracts/`. The contract is the source of truth: nothing below is written before it.
+6. Write the contract. Add the record's JSON Schema and one OpenAPI operation per route to the module's OpenAPI document under `contracts/`. The contract is the source of truth: nothing below is written before it. Give every operation an `operationId` and a `description` written for an agent (when to call it, what comes back, what is refused): the same contract becomes the app's MCP tools and CLI commands (ADR-0009, `add-agent-surface`).
 7. Generate, do not hand-write, with the tool for the module's language:
 
    | Job                            | TypeScript               | Python                                 | Java              | Go             |
@@ -41,8 +41,9 @@ The table and the contract are written by hand. Everything between them is gener
     - a user the policy excludes cannot read or change the row, tested through the database as a role that is neither superuser nor table owner.
 
     In the platform, `pnpm test` runs only the check CLI's tests today, so run a Core or pack module's own runner with its JUnit reporter writing into `.reports/junit/`. When a requirement's test passes, set it to `active`.
-11. Run `update-context`: the module's `AGENTS.md` (status, commands, generated files, stand-ins) and the change file's requirement list.
-12. Finish with `run-checks`.
+11. Make the record reachable by a person's assistant. In an app that has its agent surface, regenerate it and extend its golden test to the new operations; in one that does not, run `add-agent-surface`. If a persona's job now includes the record, run `write-user-skill`.
+12. Run `update-context`: the module's `AGENTS.md` (status, commands, generated files, stand-ins) and the change file's requirement list.
+13. Finish with `run-checks`.
 
 ## Next
 
@@ -50,6 +51,7 @@ The table and the contract are written by hand. Everything between them is gener
 
 ## Never
 
+- Stop at the screen. A record a person can use on the screen and their assistant cannot is half built.
 - Hand-write or edit types, validators, database code or the client. Change the contract or the schema and regenerate.
 - Create a table without row-level security enabled in the same migration.
 - Enforce an access rule only in a route or in the UI.

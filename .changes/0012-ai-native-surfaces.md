@@ -1,0 +1,6 @@
+---
+spec-impact: adds
+requirements: [MCP-R001, MCP-R002, MCP-R003, MCP-R004, MCP-R005, MCP-R006, MCP-R007, MCP-R008, MCP-R009, AGENT-R001, AGENT-R002, AGENT-R003, AGENT-R004, AGENT-R005, AGENT-R006, AGENT-R007, AGENT-R008, AGENT-R009]
+---
+
+Core and tool tiers. Records ADR-0009: every app is AI-native. Its OpenAPI contract is also its MCP server and its CLI, generated and never hand-written; its users get skills in `user-skills/`; and an agent acts as the signed-in user with no credential of its own. Adds `core/agent`, the module that will give every app those surfaces, as a spec of proposed requirements with nothing built (the issue tracker carries the working stand-in). Builds `mcp/`, the builder's MCP server: nine tools over stdio for specs, requirements, decision records, personas and skills, and for running the check CLI, in the platform or in an app's repository; it takes one dependency, the MCP SDK. Adds two skills, `add-agent-surface` and `write-user-skill`, and revises `add-entity`, `compose-screen` and `write-persona` so a capability is not done until an assistant can use it. APP-USER now works in an assistant as well as a browser. Not built: the remote MCP transport and the OAuth it needs from `core/auth`.
