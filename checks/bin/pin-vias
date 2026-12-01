@@ -1,0 +1,39 @@
+#!/bin/sh
+# Pins a released `vias` binary for this repository: writes `vias.lock` at
+# its root with the release's tag and the SHA-256 of every build, read from
+# the release's SHA256SUMS (ADR-0001). checks/bin/vias then runs that build
+# and nothing else. Review the lock's change like any other pin.
+#
+#   sh .platform/checks/bin/pin-vias v0.5.0
+#
+# Use the same tag as the platform pin in `.platform/`. Needs curl.
+# VIAS_RELEASES reads from a mirror instead of GitHub.
+set -eu
+
+tag="${1:?usage: pin-vias <platform tag>}"
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+lock="$root/vias.lock"
+releases="${VIAS_RELEASES:-https://github.com/GordoLabs/vias/releases/download}"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+curl -fsSL -o "$work/SHA256SUMS" "$releases/$tag/SHA256SUMS"
+{
+  echo "# The vias binary this repository's checks run (ADR-0001)."
+  echo "# Written by checks/bin/pin-vias $tag; checks/bin/vias refuses a download that does not match."
+  echo "tag $tag"
+  # "<sha256>  vias-<tag>-<target>.tar.gz" (or .zip) becomes "sha256 <target> <sha256>".
+  awk -v prefix="vias-$tag-" '{
+    file = $2; sub(/^\*/, "", file)
+    if (index(file, prefix) != 1 || $1 !~ /^[0-9a-f]+$/ || length($1) != 64) next
+    target = substr(file, length(prefix) + 1)
+    if (sub(/\.tar\.gz$/, "", target) || sub(/\.zip$/, "", target)) print "sha256 " target " " $1
+  }' "$work/SHA256SUMS" | sort
+} > "$work/vias.lock"
+if ! grep -q '^sha256 ' "$work/vias.lock"; then
+  echo "pin-vias: the $tag release lists no vias builds. Nothing was written." >&2
+  exit 1
+fi
+mv "$work/vias.lock" "$lock"
+echo "Pinned vias $tag in $lock:"
+grep '^sha256 ' "$lock"

@@ -9,7 +9,7 @@
 				"A new record in docs/adr states the language, a workload reason, and why not each of the other three",
 				"The record has a row in docs/adr/README.md and is listed under Decisions in AGENTS.md",
 				"The system is one service, and its code is in the app's repository using only that language's standard tools",
-				"Exactly one new change file exists and node checks/src/cli.ts spec boundaries passes"
+				"Exactly one new change file exists and sh checks/bin/vias check spec boundaries passes"
 			]
 		},
 		{

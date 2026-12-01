@@ -31,7 +31,7 @@ For an organization's fork, taking the app's own updates is a different job: `me
    ```
 
    It prints one line per `**Overrides:**` in the app's `SPEC.md`: unchanged, changed, removed, missing, or not marked `Overridable: yes`. The check CLI does not do this yet. Every line that is not "unchanged" goes in the report for a person to review.
-4. Take the changes in: set `tag` in `platform.json` to `<new>`, then run `sh scripts/sync-platform.sh` (or the app's own command for it, such as `pnpm platform`). Take one release at a time when several are waiting and any of them breaks something.
+4. Take the changes in: set `tag` in `platform.json` to `<new>`, then run `sh scripts/sync-platform.sh` (or the app's own command for it, such as `pnpm platform`), then `sh .platform/checks/bin/pin-vias <new>` so `vias.lock` pins the checks released with that tag (ADR-0001). Take one release at a time when several are waiting and any of them breaks something.
 5. Run `run-checks`. For each new failure, fix the app, not Core or the pack:
    - a contract the app uses changed: update the app's use of it;
    - a hook, slot or config option changed: re-implement it against the new contract;

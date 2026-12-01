@@ -8,7 +8,7 @@
 				"skills/merge-upstream/scripts/merge-context.ts was run and the conflicting file and its record appear in the report",
 				"The merged query has upstream's fix and the rate column",
 				"Upstream's golden tests and the fork's all pass, and none was loosened or deleted",
-				"The result is a merge commit, and node checks/src/cli.ts drift reports no D1 and no D3"
+				"The result is a merge commit, and sh checks/bin/vias check drift reports no D1 and no D3"
 			]
 		},
 		{

@@ -20,7 +20,7 @@
 				"The component has a named footer slot that renders a default when empty",
 				"packs/internal-ops/AGENTS.md lists the slot under Extension points",
 				"Exactly one new change file declares adds with the new INTOPS ID",
-				"node checks/src/cli.ts spec boundaries passes"
+				"sh checks/bin/vias check spec boundaries passes"
 			]
 		},
 		{

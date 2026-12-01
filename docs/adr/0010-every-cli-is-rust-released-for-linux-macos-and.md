@@ -19,7 +19,7 @@ Rust fits the job. It compiles to one static binary for every target we care abo
 - **TLS is rustls, trusting the system's root certificates,** so the Linux build is static, the Windows build needs no OpenSSL, and an app served behind an organization's own certificate authority is reachable once that authority is in the system's store.
 - **The session file stays the user's alone on every system.** On Linux and macOS it is created with mode 0600 in a 0700 directory. On Windows it is kept in the user's `%APPDATA%`, which Windows already restricts to that user, SYSTEM and administrators.
 - **The golden tests run the binary as a program.** They are `node:test` files that build the example app's CLI, start a fake app API and drive the CLI and a real MCP client against it, so the proof rule reads them like every other test. CI runs them on Linux, macOS and Windows.
-- **The platform's own CLIs move later.** The check CLI stays on Node for now (ADR-0001), and so does the builder's MCP server (`mcp/`): today the checks must run in a hook and in CI with nothing but Node installed, and a Rust check CLI needs cargo or a downloaded binary first. They are to become one Rust `vias` binary, released the same way, in a later change that replaces ADR-0001. Skill scripts (`skills/*/scripts/*.ts`) are not CLIs in this sense and stay TypeScript.
+- **The platform's own CLIs are Rust too.** The check CLI and the builder's MCP server are one binary, `vias`, released by the same workflow; ADR-0001 says how a fresh clone, the git hook and CI get it. Skill scripts (`skills/*/scripts/*.ts`) are not CLIs in this sense and stay TypeScript.
 
 ## Alternatives
 

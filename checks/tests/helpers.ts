@@ -2,8 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { loadRepo, type Repo } from "../src/load.ts";
-import type { Finding } from "../src/repo.ts";
+import type { Finding } from "./vias.ts";
 
 export type Files = Record<string, string>;
 
@@ -25,8 +24,9 @@ export function makeRoot(files: Files): string {
 	return root;
 }
 
-export function makeRepo(files: Files): Repo {
-	return loadRepo(makeRoot(files));
+/** A repository to run the checks on: its root, with the files written. */
+export function makeRepo(files: Files): string {
+	return makeRoot(files);
 }
 
 export function git(root: string, ...args: string[]): void {

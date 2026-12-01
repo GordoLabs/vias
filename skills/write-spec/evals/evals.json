@@ -9,7 +9,7 @@
 				"The requirement names an existing persona and has Outcome, Kind and Status",
 				"Status is proposed unless a passing tagged test was added",
 				"Exactly one new change file declares adds with that ID",
-				"node checks/src/cli.ts spec passes"
+				"sh checks/bin/vias check spec passes"
 			]
 		},
 		{

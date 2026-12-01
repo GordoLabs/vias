@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkCatalog } from "../../src/rules/catalog.ts";
 import { type Files, makeRepo, minimal, rules } from "../helpers.ts";
+import { checkCatalog } from "../vias.ts";
 
 const ADRS: Files = {
 	"docs/adr/0006-a-decision.md": "# ADR-0006: A decision\n",

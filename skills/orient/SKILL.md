@@ -25,7 +25,7 @@ Read before you write. This skill changes no files.
    - `tests/golden/`: the tests that prove the active requirements.
 4. Read every decision record the module's `AGENTS.md` or `SPEC.md` links to, in `docs/adr/` (in an app, its own records) or `.platform/docs/adr/` (the platform's, read from an app).
 5. If the module depends on a lower tier (an app on a pack, a pack on Core), read that module's `AGENTS.md` and `contracts/` too, under `.platform/` when you are in an app. Do not read its `internal/` code as something you may call.
-6. Run `node checks/src/cli.ts spec boundaries` and note any failure that already exists, so you do not mistake it for your own.
+6. Run `sh checks/bin/vias check spec boundaries` and note any failure that already exists, so you do not mistake it for your own.
 7. Write the plan in your reply, five lines or fewer:
    - the request in one sentence: who needs what, and why;
    - the repository, the module and the tier;

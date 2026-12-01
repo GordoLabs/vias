@@ -1,16 +1,18 @@
 # Checks
 
-**Purpose:** The safety net. A CLI that enforces placement and keeps every `SPEC.md` true, with no AI, so it gives the same answer whichever agent or person made the change. CI runs the same commands.
+**Purpose:** The safety net. A CLI, `vias check`, that enforces placement and keeps every `SPEC.md` true, with no AI, so it gives the same answer whichever agent or person made the change. CI runs the same commands.
 
 ## Run it
 
 ```bash
-pnpm test                               # run the tests, write .reports/junit/*.xml
-node checks/src/cli.ts all              # every check
-node checks/src/cli.ts spec boundaries  # static checks only, nothing installed, no reports needed
-node checks/src/cli.ts catalog          # catalog entries only
-node checks/src/cli.ts all --format json
+pnpm test                                 # run the tests, write .reports/junit/*.xml
+sh checks/bin/vias check all              # every check
+sh checks/bin/vias check spec boundaries  # static checks only, no reports needed
+sh checks/bin/vias check catalog          # catalog entries only
+sh checks/bin/vias check all --format json
 ```
+
+`vias` is one Rust binary: `vias check` is this CLI and `vias mcp` is the builder's MCP server (`mcp/`). `checks/bin/vias` runs it (ADR-0001): `VIAS_BIN` if set; else, in a repository with a `vias.lock` (an app), the released build the lock pins, downloaded once and run only if its SHA-256 matches; else built here with cargo (Rust 1.87 or later). Once built, `checks/target/debug/vias check …` runs with nothing else installed. In an app, pin a release with `sh .platform/checks/bin/pin-vias <tag>`, the same tag as `.platform/`. With no `--root`, the checks run on the current directory when it has a `SPEC.md`, else on the top of its git repository.
 
 `changes` compares the working tree with where it branched from `origin/main` (or `--base <ref>`). `proof` reads JUnit XML under `.reports/junit` (or `--reports <dir>`), so run the tests first. Exit code 0 is a pass, 1 is at least one error, 2 is a usage mistake.
 
@@ -111,18 +113,23 @@ requirements: [ACME-R004]
 
 ## Rules for changing this module
 
-- No runtime dependencies: Node standard library only (ADR-0001). Stay within erasable TypeScript syntax.
+- Rust, one binary with `mcp/` (ADR-0001). Dependencies: `regex` and `serde_json`, nothing else without a decision record; `Cargo.lock` is committed and builds are `--locked`. Keep `rust-version = "1.87"`. `cargo fmt`, `cargo clippy -- -D warnings` and `cargo test` pass.
+- Messages are the interface: tests and agents match them. Change one only with its test.
+- `lib/` is the TypeScript library the skill scripts and `catalog/src` read specs and records with. It is not the checks; keep it within erasable TypeScript syntax and in step with the Rust parsers.
 - Every rule is deterministic. Nothing here may call a model or the network.
 - A new rule gets a requirement in `SPEC.md`, a golden test tagged with it, and a row in the table above. The catalog rules (E1 to E5) prove requirements in `catalog/SPEC.md`, which owns what an entry must be.
 - Findings name the rule, the file and, where there is one, the requirement.
 
 ## Layout
 
-- `src/cli.ts`: argument parsing and output.
-- `src/rules/`: one file per command. `drift.ts` also exports the record parser the `merge-upstream` skill uses; `catalog.ts` checks `catalog/entries/`.
-- `src/spec.ts`, `src/load.ts`, `src/junit.ts`, `src/frontmatter.ts`: parsers.
-- `tests/golden/`: one tagged test per requirement. `tests/`: untagged parser tests.
+- `Cargo.toml`: the `vias` crate. `src/main.rs` is the binary (`check`, `mcp`, `version`); it compiles `mcp/src` in.
+- `src/cli.rs`: argument parsing and output, and `COMMANDS`, the one list of check commands (`run_checks` offers the same).
+- `src/rules/`: one file per command. `catalog.rs` checks `catalog/entries/`.
+- `src/spec.rs`, `src/load.rs`, `src/junit.rs`, `src/frontmatter.rs`, `src/repo.rs`, `src/posix.rs`: parsers and paths, with their unit tests.
+- `bin/vias`, `bin/pin-vias`: how a repository gets the binary, and how an app pins a release.
+- `lib/`: the TypeScript library for skill scripts (`records.ts` is the customization record parser `merge-upstream` uses).
+- `tests/golden/`: one tagged test per requirement, each running the binary as a program (`tests/vias.ts`). `tests/`: untagged tests of `lib/`.
 
 ## Decisions
 
-ADR-0001 (no dependencies), ADR-0002 (language-neutral boundary lint), ADR-0003 (format details), ADR-0005 (forks and the drift rules), ADR-0008 (the catalog rules).
+ADR-0001 (one Rust binary, and how a repository gets it), ADR-0002 (language-neutral boundary lint), ADR-0003 (format details), ADR-0005 (forks and the drift rules), ADR-0008 (the catalog rules).

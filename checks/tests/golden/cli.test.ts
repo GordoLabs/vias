@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { run } from "../../src/cli.ts";
 import {
 	junit,
 	makeRoot,
@@ -11,6 +9,12 @@ import {
 	spec,
 	testcase,
 } from "../helpers.ts";
+import { run as vias } from "../vias.ts";
+
+/** `vias check <argv>`, from `cwd`: what a person types. */
+function run(argv: string[], cwd: string) {
+	return vias(["check", ...argv], cwd);
+}
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
 
@@ -71,19 +75,43 @@ test("[CHECKS-R015] results are machine-readable and the exit code says pass or 
 });
 
 test("[CHECKS-R016] the static checks finish within their budget on this repository", () => {
+	run(["spec"], repoRoot); // builds the binary first, so the budget measures only the checks
 	const started = performance.now();
-	const result = spawnSync(
-		process.execPath,
-		["checks/src/cli.ts", "spec", "boundaries"],
-		{
-			cwd: repoRoot,
-			encoding: "utf8",
-		},
-	);
+	const result = run(["spec", "boundaries"], repoRoot);
 	const elapsed = performance.now() - started;
-	assert.notEqual(result.status, 2, result.stdout);
+	assert.notEqual(result.code, 2, result.stdout);
 	assert.ok(
 		elapsed < 5000,
 		`took ${Math.round(elapsed)} ms, budget is 5000 ms`,
 	);
+});
+
+test("[CHECKS-R015] the default root is an app's root, or the top of the git repository the checks run in", () => {
+	const passing = makeRoot({ ...minimal, "docs/README.md": "# Docs\n" });
+	const inside = resolve(passing, "docs");
+	// Not a git repository: the current directory is the root, and it has no modules.
+	const outside = JSON.parse(run(["spec", "--format", "json"], inside).stdout);
+	assert.deepEqual(outside.findings, []);
+
+	const app = makeRoot({
+		"SPEC.md": spec("TRACK", requirement("TRACK-R001", { Persona: "NOBODY" })),
+	});
+	const fromApp = JSON.parse(run(["spec", "--format", "json"], app).stdout);
+	assert.deepEqual(
+		fromApp.findings.map((finding: { rule: string }) => finding.rule),
+		["U2"],
+		"a directory with a SPEC.md is an app's root",
+	);
+
+	const fromBelow = JSON.parse(
+		run(["spec", "--format", "json"], resolve(repoRoot, "checks/src")).stdout,
+	);
+	assert.equal(
+		fromBelow.ok,
+		true,
+		"in this repository, the checks run on its top directory",
+	);
+	assert.ok(run(["--help"], repoRoot).stdout.includes("check"));
+	assert.match(vias(["version"]).stdout, /^vias \d+\.\d+\.\d+/);
+	assert.equal(vias([]).code, 2);
 });

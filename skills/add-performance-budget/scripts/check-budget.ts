@@ -1,7 +1,7 @@
 // Parses a performance budget with the check CLI's own parser (rule P5) and prints its parts.
 // Usage, from the repository root: node skills/add-performance-budget/scripts/check-budget.ts "<budget text>"
 // Exit code 0: the budget parses. 1: it does not. 2: usage mistake.
-import { parseBudget } from "../../../checks/src/spec.ts";
+import { parseBudget } from "../../../checks/lib/spec.ts";
 
 const text = process.argv[2]?.trim();
 if (!text || process.argv.length > 3) {

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkProof } from "../../src/rules/proof.ts";
 import {
 	junit,
 	makeRepo,
@@ -10,6 +9,7 @@ import {
 	spec,
 	testcase,
 } from "../helpers.ts";
+import { checkProof } from "../vias.ts";
 
 const REPORTS = ".reports/junit";
 const withReport = (xml: string, files = minimal) =>

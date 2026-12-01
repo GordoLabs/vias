@@ -13,8 +13,8 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { loadRepo } from "../../../checks/src/load.ts";
-import { PREFIX_PATTERN, prefixOf } from "../../../checks/src/spec.ts";
+import { loadRepo } from "../../../checks/lib/load.ts";
+import { PREFIX_PATTERN, prefixOf } from "../../../checks/lib/spec.ts";
 
 const [rawDir, prefix, rawPurpose] = process.argv.slice(2);
 const usage = (message: string): never => {

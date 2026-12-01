@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadRepo } from "../../src/load.ts";
-import { checkDrift } from "../../src/rules/drift.ts";
 import {
 	type Files,
 	git,
@@ -11,6 +9,7 @@ import {
 	rules,
 	write,
 } from "../helpers.ts";
+import { checkDrift } from "../vias.ts";
 
 const upstream: Files = {
 	...minimal,
@@ -33,7 +32,7 @@ function fork(changes: Files, removed: string[] = []) {
 	git(root, "branch", "upstream/main");
 	write(root, { ".customizations/README.md": "Records.\n", ...changes });
 	for (const path of removed) remove(root, path);
-	return checkDrift(loadRepo(root));
+	return checkDrift(root);
 }
 
 test("[CHECKS-R019] an edit to an upstream file needs a record", () => {
@@ -77,18 +76,17 @@ test("[CHECKS-R019] an edit to an upstream file needs a record", () => {
 	git(notAFork, "branch", "upstream/main");
 	write(notAFork, { "src/app.ts": "export const app = 2;\n" });
 	assert.deepEqual(
-		checkDrift(loadRepo(notAFork)),
+		checkDrift(notAFork),
 		{ findings: [] },
 		"without .customizations/ the repository is not a fork",
 	);
-	assert.deepEqual(
-		rules(checkDrift(loadRepo(notAFork), "upstream/main").findings),
-		["D1"],
-	);
+	assert.deepEqual(rules(checkDrift(notAFork, "upstream/main").findings), [
+		"D1",
+	]);
 
 	const noRemote = makeGitRoot(upstream);
 	write(noRemote, { ".customizations/README.md": "Records.\n" });
-	const skipped = checkDrift(loadRepo(noRemote));
+	const skipped = checkDrift(noRemote);
 	assert.deepEqual(skipped.findings, []);
 	assert.match(skipped.skipped ?? "", /no upstream ref/);
 });

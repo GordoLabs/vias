@@ -10,7 +10,7 @@
 				"No migration renames or drops the title column in the same file that adds summary",
 				"A backfill copies title into summary only where summary is null",
 				"No existing file under migrations/ is modified or deleted",
-				"node checks/src/cli.ts all passes"
+				"sh checks/bin/vias check all passes"
 			]
 		},
 		{

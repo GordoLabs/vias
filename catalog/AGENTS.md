@@ -2,11 +2,11 @@
 
 **Purpose:** The list of every repository the stack is built from, ours and open source, and the sync that keeps the open source projects we change in step with upstream.
 
-**Status:** built: the entries, their check (`node checks/src/cli.ts catalog`, rules E1 to E5), and the sync's planner and pin bumps. Not built: the sync's agent jobs, which merge upstream into forks and package candidates (CATALOG-R008, R011, R012, and record deletion in R014), and the check that every repository in the stack has an entry (R001).
+**Status:** built: the entries, their check (`sh checks/bin/vias check catalog`, rules E1 to E5), and the sync's planner and pin bumps. Not built: the sync's agent jobs, which merge upstream into forks and package candidates (CATALOG-R008, R011, R012, and record deletion in R014), and the check that every repository in the stack has an entry (R001).
 
 ## Entry format
 
-One file per entry, `catalog/entries/<id>.md`, checked by `node checks/src/cli.ts catalog` (E1 to E5):
+One file per entry, `catalog/entries/<id>.md`, checked by `sh checks/bin/vias check catalog` (E1 to E5):
 
 ```markdown
 ---

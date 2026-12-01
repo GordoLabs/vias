@@ -10,7 +10,7 @@
 				"Two tests under tests/golden/ carry the requirement ID: one where a product manager sets priority, one where another user is refused",
 				"The app's SPEC.md no longer lists roles and permissions as a non-goal, and the change file lists every requirement added or edited",
 				"No file under core/ or packs/ is modified",
-				"node checks/src/cli.ts all passes"
+				"sh checks/bin/vias check all passes"
 			]
 		},
 		{

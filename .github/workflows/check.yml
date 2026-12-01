@@ -39,20 +39,23 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
-      # core/agent's golden tests build its Rust binaries (ADR-0010).
+      # The checks are the Rust binary `vias` (ADR-0001), and core/agent's
+      # golden tests build its Rust binaries (ADR-0010).
       - run: pnpm install --frozen-lockfile
+      - name: Build vias
+        run: cargo build --locked --manifest-path checks/Cargo.toml
       - name: Format and lint
         run: pnpm lint
       - name: Types
         run: pnpm typecheck
       - name: Spec format and tier boundaries
-        run: node checks/src/cli.ts spec boundaries
+        run: sh checks/bin/vias check spec boundaries catalog
       - name: Tests
         run: pnpm test
       - name: Every requirement is proven
-        run: node checks/src/cli.ts proof
+        run: sh checks/bin/vias check proof
       - name: Change file matches the spec diff
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: node checks/src/cli.ts changes --base "origin/$BASE_REF"
+        run: sh checks/bin/vias check changes --base "origin/$BASE_REF"

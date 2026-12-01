@@ -202,7 +202,17 @@ A repository with a `SPEC.md` at its root is one module, an app. Its own `person
 **Kind:** behavior
 **Status:** active
 
-`--format json` prints every finding with its rule, level, file, line and requirement, plus any rules that were skipped and why. The exit code is 0 for a pass, 1 for at least one error and 2 for a usage mistake.
+`--format json` prints every finding with its rule, level, file, line and requirement, plus any rules that were skipped and why. The exit code is 0 for a pass, 1 for at least one error and 2 for a usage mistake. With no `--root`, the checks run on the current directory when it has a `SPEC.md`, and otherwise on the top of the git repository it is in.
+
+### CHECKS-R023: A fresh clone gets the checks it pins
+
+**Persona:** CONTRIBUTOR
+**Outcome:** A contributor runs the same checks as CI, in the git hook and on a fresh clone, on Linux, macOS or Windows, without trusting an unchecked download.
+**Kind:** behavior
+**Status:** active
+**Why:** ADR-0001
+
+`checks/bin/vias` runs the `vias` binary: the one `VIAS_BIN` names; else, when the repository has a `vias.lock`, the released build it pins for this operating system and processor, downloaded once and run only if its SHA-256 matches the lock; else one built from the checkout's source with cargo. `checks/bin/pin-vias <tag>` writes the lock from a release's checksums. A download that does not match, or a lock with no build for the machine, runs nothing and exits 2.
 
 ### CHECKS-R016: The static checks are fast
 

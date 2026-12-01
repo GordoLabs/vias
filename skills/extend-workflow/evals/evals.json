@@ -10,7 +10,7 @@
 				"The app's SPEC.md has a new requirement with a tagged test under tests/golden",
 				"A test runs the hooked step twice and asserts one effect",
 				"The app's AGENTS.md names the workflow and the hook",
-				"node checks/src/cli.ts all passes"
+				"sh checks/bin/vias check all passes"
 			]
 		},
 		{

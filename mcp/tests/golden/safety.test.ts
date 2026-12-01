@@ -20,7 +20,7 @@ test("[MCP-R008] no tool input reads a file outside the repository", async (t) =
 	});
 	const root = makePlatform();
 	// Links that lead out of the repository are not followed.
-	symlinkSync(join(outside, "leak"), join(root, "skills/leak"));
+	symlinkSync(join(outside, "leak"), join(root, "skills/leak"), "dir");
 	symlinkSync(
 		join(outside, "0009-leak.md"),
 		join(root, "docs/adr/0009-leak.md"),

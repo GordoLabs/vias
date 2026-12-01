@@ -10,7 +10,7 @@
 				"A test under tests/golden delivers the same event twice and asserts the count rose by one",
 				"SPEC.md has a requirement for publishing and one for the consumer, each with a tagged test",
 				"Exactly one change file declares adds with the new IDs",
-				"node checks/src/cli.ts all passes"
+				"sh checks/bin/vias check all passes"
 			]
 		},
 		{

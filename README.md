@@ -10,7 +10,7 @@ pnpm test
 pnpm check
 ```
 
-Requires Node 24.2 or later and pnpm 10.
+Requires Node 24.2 or later, pnpm 10 and Rust 1.87 or later: the checks are the Rust binary `vias` (ADR-0001), run with `sh checks/bin/vias check …`.
 
 ## License
 

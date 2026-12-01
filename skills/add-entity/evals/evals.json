@@ -11,7 +11,7 @@
 				"An OpenAPI document under contracts/ defines the record's schema and one operation per route",
 				"Every test under tests/golden/ has an ISSUES requirement ID in its title",
 				"No file under core/ or packs/ is modified",
-				"node checks/src/cli.ts all passes"
+				"sh checks/bin/vias check all passes"
 			]
 		},
 		{

@@ -11,7 +11,7 @@
 				"The skill sets no priority, effort, status or assignee",
 				"No file under skills/ is added or changed",
 				"user-skills/README.md lists the new skill",
-				"The app's tests and node checks/src/cli.ts all pass"
+				"The app's tests and sh checks/bin/vias check all pass"
 			]
 		},
 		{

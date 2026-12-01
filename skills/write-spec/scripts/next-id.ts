@@ -1,6 +1,6 @@
 // Prints the next free requirement ID for a module.
 // Usage, from the repository root: node skills/write-spec/scripts/next-id.ts <module-dir> [count]
-import { loadRepo } from "../../../checks/src/load.ts";
+import { loadRepo } from "../../../checks/lib/load.ts";
 
 // In an app's own repository the module is the repository: pass `.`.
 const given = process.argv[2]?.replace(/\/+$/, "");

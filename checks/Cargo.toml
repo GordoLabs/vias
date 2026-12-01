@@ -1,0 +1,32 @@
+[package]
+name = "vias"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+license-file = "../LICENSE.md"
+description = "The platform's own CLI: `vias check` runs the checks, `vias mcp` serves the builder's MCP server (ADR-0001, ADR-0010)."
+publish = false
+
+# The checks, as a library the binary and the MCP server share.
+[lib]
+name = "vias_checks"
+path = "src/lib.rs"
+
+# `vias check ...` and `vias mcp`. The MCP server's code lives in `mcp/src`,
+# the module that owns it, and is compiled into this one binary.
+[[bin]]
+name = "vias"
+path = "src/main.rs"
+
+[dependencies]
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+# Its own workspace, apart from core/agent's.
+[workspace]
+resolver = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

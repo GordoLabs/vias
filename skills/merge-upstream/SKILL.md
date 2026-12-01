@@ -19,7 +19,7 @@ That is the line of responsibility. An organization that makes its changes with 
 
    ```bash
    git fetch upstream
-   node checks/src/cli.ts drift
+   sh checks/bin/vias check drift
    ```
 
    For each D1, write the record with `record-customization`, asking the person for the reason. Do not go on while D1 or D3 remains. D2 warnings may remain.
@@ -56,7 +56,7 @@ That is the line of responsibility. An organization that makes its changes with 
    - a test from either side would have to be loosened, skipped or deleted;
    - an upstream migration would change or drop data a customization depends on.
 7. Run the tests. Every upstream golden test and every one of the fork's must pass, except an upstream test for a requirement the fork has deliberately changed, which the fork's own `SPEC.md` and a record already cover.
-8. Bring the records up to date: `files` for anything that moved, `Reapply` where the code it describes changed, and no entry for a file that now matches upstream. `node checks/src/cli.ts drift` must report no D1 and no D3.
+8. Bring the records up to date: `files` for anything that moved, `Reapply` where the code it describes changed, and no entry for a file that now matches upstream. `sh checks/bin/vias check drift` must report no D1 and no D3.
 9. Write the fork's change file with `skills/write-spec/scripts/new-change.ts`, naming the upstream change files taken in and any of the fork's requirements that changed. Commit the merge as a merge commit.
 10. Finish with `run-checks`, then report: the upstream range merged, each conflict and how it was resolved, customizations dropped because upstream covers them, new migrations a deploy must run, D2 warnings that remain, and everything sent to a person.
 

@@ -9,7 +9,7 @@
 				"The app's hook implementation matches the new contract",
 				"No file under .platform/ differs from the tag, and .platform/ is not committed",
 				"No app golden test was deleted or had an assertion loosened",
-				"Exactly one new change file exists, naming the old and new tags, and node checks/src/cli.ts all passes"
+				"Exactly one new change file exists, naming the old and new tags, and sh checks/bin/vias check all passes"
 			]
 		},
 		{

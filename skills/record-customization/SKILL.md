@@ -33,7 +33,7 @@ An organization's fork of an app can change anything (ADR-0005). What keeps it a
 6. Check it:
 
    ```bash
-   node checks/src/cli.ts drift
+   sh checks/bin/vias check drift
    ```
 
    D1 is an upstream file changed with no record. D3 is a malformed record, or one listing a file that no longer differs from upstream. D2 is the warning from step 3 and stays for as long as the edit does.

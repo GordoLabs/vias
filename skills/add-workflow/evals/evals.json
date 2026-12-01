@@ -10,7 +10,7 @@
 				"The 7 day wait is a job scheduled for the deadline that checks the status before acting",
 				"Tests under tests/golden cover confirm, timeout and objection, each tagged with a requirement ID",
 				"One test runs a step twice and asserts a single effect",
-				"node checks/src/cli.ts all passes"
+				"sh checks/bin/vias check all passes"
 			]
 		},
 		{

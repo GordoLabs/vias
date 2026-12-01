@@ -18,10 +18,10 @@ A change is not done until every command below passes.
    pnpm lint
    pnpm typecheck
    pnpm test
-   node checks/src/cli.ts all
+   sh checks/bin/vias check all
    ```
 
-   `pnpm test` writes the JUnit reports that `proof` reads, so it must run before the check CLI. For findings as data: `node checks/src/cli.ts all --format json`.
+   `pnpm test` writes the JUnit reports that `proof` reads, so it must run before the check CLI. `checks/bin/vias` runs the `vias` binary: in an app, the release `vias.lock` pins, checked against its SHA-256; in the platform, built here with cargo (ADR-0001). If it says the lock pins no build for this machine, or a download did not match, stop and tell the person: never point `VIAS_BIN` at a binary you have not checked. For findings as data: `sh checks/bin/vias check all --format json`.
 2. If the output says `changes` was skipped, read the reason. "No base" on a branch means you must pass `--base <ref>` (normally `main`). In a fork, `drift` is skipped when the `upstream` remote is missing or not fetched: add it, `git fetch upstream`, and run again. A skipped check has not passed.
 3. For each finding, fix the cause, not the symptom:
 
