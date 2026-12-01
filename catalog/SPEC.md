@@ -85,10 +85,10 @@ An entry with relationship `fork` whose `why` names no decision record is an err
 **Persona:** FORK-OWNER
 **Outcome:** A fork owner can build every changed open source project from a repository they can read without us.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0005, ADR-0008
 
-An entry with relationship `contribute` or `fork` names exactly one fork repository, which is public and keeps the upstream project's license. The entry is pinned to a tag or commit of that fork.
+An entry with relationship `contribute` or `fork` names exactly one fork repository. The sync reports an error when that fork cannot be read, is not public, is not a GitHub fork of the upstream project, is licensed differently from the entry, or does not hold the entry's pin.
 
 ### CATALOG-R008: Every change in an open source fork has a customization record
 
@@ -105,10 +105,10 @@ In an open source fork, the drift check passes against the upstream project, wit
 **Persona:** CONTRIBUTOR
 **Outcome:** A contributor can tell which of our changes to a project are waiting to go upstream, which are already there, and which were declined.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0008
 
-A record in an open source fork has an upstream status: `candidate`, `submitted` with the pull request link, `declined` with the link, or `kept` with the reason. A record without one is an error.
+A record in an open source fork has a `**Upstream:**` line: `candidate`, `submitted` with the pull request link, `declined` with the link, or `kept` with the reason. The sync reports a record without a valid one as an error and plans nothing for it. A fork is an open source fork when a catalog entry names it in `fork`.
 
 ## The sync
 
@@ -117,10 +117,10 @@ A record in an open source fork has an upstream status: `candidate`, `submitted`
 **Persona:** REVIEWER
 **Outcome:** A reviewer gets each new release of a project we use as-is as a pull request to review, without anyone having to notice the release.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0008
 
-On its schedule, the sync opens a pull request against this repository that moves a `use` entry's pin to the upstream project's latest release, with the test results of the modules that depend on it.
+On its schedule, the sync opens a pull request against this repository that moves a `use` entry's pin to the upstream project's latest GitHub release. For an entry with a `package`, the same pull request moves that dependency to the release's version in every manifest and the lockfile, so the checks on the pull request run the tests of every module that depends on it. It opens no second pull request while one for the same release is open.
 
 ### CATALOG-R011: Upstream releases are merged into each fork
 
@@ -140,17 +140,17 @@ On its schedule, the sync merges the upstream project's latest release into each
 **Status:** proposed
 **Why:** ADR-0008
 
-For each `candidate` record, the sync prepares a branch from upstream's default branch holding only that change. It runs upstream's own tests and linters on the branch and drafts the pull request description from the record. A branch whose upstream checks fail is not offered for submission.
+For each `candidate` record, the sync prepares a branch from upstream's default branch holding only that change. It runs upstream's own tests and linters on the branch and drafts the pull request description from the record. A branch whose upstream checks fail is not offered for submission. Every pull request it submits says it was prepared by an agent and links its customization record.
 
 ### CATALOG-R013: A contribution is offered only within the project's contribution policy
 
 **Persona:** UPSTREAM-MAINTAINER
 **Outcome:** An upstream maintainer never receives a pull request from us that their project's rules forbid.
 **Kind:** behavior
-**Status:** proposed
+**Status:** active
 **Why:** ADR-0008
 
-The sync submits no contribution to a project whose entry does not record its contribution policy, or whose policy forbids automated or AI-assisted contributions. It does not submit to a project that requires a CLA until the entry records that GordoLabs LLC has signed it. It does not submit to a project that requires a DCO sign-off the bot account cannot give; that contribution waits for a person to submit. Every pull request the sync opens says it was prepared by an agent and links its customization record.
+The sync plans every candidate with who may submit it. Nobody may, when the entry does not record the project's contribution policy, when the project's stance on automated or AI-assisted contributions is unknown or forbids them, or when the project requires a CLA the entry does not record GordoLabs LLC as having signed. A person must, when the project requires a DCO sign-off the bot account cannot give. Otherwise the sync may submit it.
 
 ### CATALOG-R014: A change upstream released retires its record
 

@@ -7,6 +7,7 @@ pin: v1.7.29
 license: MIT
 access: public
 relationship: use
+package: npm:better-auth
 contributing: https://github.com/better-auth/better-auth/blob/main/CONTRIBUTING.md
 agreement: none
 automated: unknown
