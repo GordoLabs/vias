@@ -32,7 +32,7 @@ metadata:
    **Works in:** A weekly planning meeting, on a laptop.
    ```
 
-   `Who` and `Wants` are required. `Wants` is an outcome in the user's terms, not a feature.
+   `Who` and `Wants` are required. `Wants` is an outcome in the user's terms, not a feature. In `Works in`, say where the person does this work, including whether they would do it from their own AI assistant or a terminal instead of a screen: every app serves all three (ADR-0009), and an app's persona needs a user skill (`write-user-skill`).
 5. Set `confidence` honestly. `assumed` means we believe it. `observed` means real users showed it, and the file links the evidence (interview notes, tickets, usage data) under an `**Evidence:**` line. Never write `observed` without a link.
 6. When updating a persona, check every requirement that names it (`grep -rn "<ID>" --include=SPEC.md .`). If the change to `Wants` makes an outcome untrue, fix that requirement with `write-spec` in the same change.
 7. Finish with `run-checks`.
