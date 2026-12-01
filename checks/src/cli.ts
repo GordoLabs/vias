@@ -3,12 +3,13 @@ import { join, resolve } from "node:path";
 import { loadRepo } from "./load.ts";
 import type { Finding } from "./repo.ts";
 import { checkBoundaries } from "./rules/boundaries.ts";
+import { checkCatalog } from "./rules/catalog.ts";
 import { checkChanges } from "./rules/changes.ts";
 import { checkDrift } from "./rules/drift.ts";
 import { checkProof } from "./rules/proof.ts";
 import { checkSpec } from "./rules/spec.ts";
 
-const COMMANDS = ["spec", "boundaries", "proof", "changes", "drift"];
+const COMMANDS = ["spec", "boundaries", "proof", "changes", "drift", "catalog"];
 const OPTIONS = ["--root", "--base", "--upstream", "--reports", "--format"];
 
 const USAGE = `usage: check <command...> [options]
@@ -19,6 +20,7 @@ commands
   proof        requirement-to-test tags, from JUnit reports (P1-P3)
   changes      change file and its declared spec impact (C1, C2)
   drift        in a fork of an app: edits to upstream files and their records (D1-D3)
+  catalog      catalog entries: fields, pins, access, licenses, forks (E1-E5)
   all          everything above
 
 options
@@ -83,6 +85,7 @@ export function run(argv: string[], defaultRoot: string): RunResult {
 			findings.push(...result.findings);
 			if (result.skipped) skipped.push({ command, reason: result.skipped });
 		}
+		if (command === "catalog") findings.push(...checkCatalog(repo));
 		if (command === "drift") {
 			const result = checkDrift(repo, options["--upstream"]);
 			findings.push(...result.findings);

@@ -29,6 +29,7 @@ test("[CHECKS-R015] results are machine-readable and the exit code says pass or 
 		"proof",
 		"changes",
 		"drift",
+		"catalog",
 	]);
 	assert.equal(
 		report.skipped[0].command,

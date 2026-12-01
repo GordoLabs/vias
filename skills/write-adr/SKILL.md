@@ -34,8 +34,9 @@ A choice with no real alternative needs no record.
    - **Alternatives:** each option considered and why not.
    - **Consequences:** what gets easier, what gets harder, and what would make us revisit it.
 4. If the decision replaces an earlier one, do not keep the old record: either rewrite it in place under its ID, or delete its file and its index row and write the new one. Every record in `docs/adr/` is in force; Git history keeps the old text. First find every `**Why:** ADR-NNNN` and every `AGENTS.md` link to the old ID (`git grep ADR-NNNN`) and point them at the record that now holds the decision.
-5. Link it from where people will look: the "Decisions" section of the affected module's `AGENTS.md`, and `**Why:** ADR-NNNN` on any requirement that exists because of it.
-6. Finish with `run-checks`.
+5. If the decision adopts a repository as part of the stack (an open source library, tool or service, or a new app of ours), or drops one, update the catalog in the same change with `add-to-catalog`. The entry's `why` field names this record.
+6. Link it from where people will look: the "Decisions" section of the affected module's `AGENTS.md`, and `**Why:** ADR-NNNN` on any requirement that exists because of it.
+7. Finish with `run-checks`.
 
 ## Never
 
