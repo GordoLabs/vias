@@ -8,14 +8,15 @@
 		"node": ">=24.2"
 	},
 	"scripts": {
-		"test": "pnpm run test:checks && pnpm run test:auth",
+		"test": "pnpm run test:checks && pnpm run test:mcp && pnpm run test:auth",
 		"test:checks": "mkdir -p .reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/checks.xml \"checks/tests/**/*.test.ts\"",
 		"test:auth": "mkdir -p .reports/junit && node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/auth.xml \"core/auth/tests/**/*.test.ts\"",
+		"test:mcp": "mkdir -p .reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.reports/junit/mcp.xml \"mcp/tests/**/*.test.ts\"",
 		"db:up": "docker compose -f compose.test.yaml up -d --wait",
 		"db:down": "docker compose -f compose.test.yaml down",
 		"check": "node checks/src/cli.ts all",
 		"check:static": "node checks/src/cli.ts spec boundaries",
-		"typecheck": "tsc -p checks && tsc -p skills && tsc -p core/auth",
+		"typecheck": "tsc -p checks && tsc -p skills && tsc -p core/auth && tsc -p mcp",
 		"lint": "biome check .",
 		"format": "biome check --write ."
 	},
